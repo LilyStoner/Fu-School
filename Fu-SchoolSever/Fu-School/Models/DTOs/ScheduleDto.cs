@@ -11,6 +11,8 @@ namespace Fu_School.Models.DTOs
         public SubjectDto? Subject { get; set; }
         public SlotDto? Slot { get; set; }
         public string? StudentName { get; set; }
+        public int? ClassId { get; set; }
+        public string? ClassName { get; set; }
     }
 
     public class SubjectDto

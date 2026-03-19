@@ -96,6 +96,9 @@ public partial class FuSchoolContext : DbContext
             entity.HasOne(d => d.Teacher).WithMany()
                 .HasForeignKey(d => d.TeacherId)
                 .OnDelete(DeleteBehavior.NoAction);
+            entity.HasOne(d => d.Class).WithMany()
+                .HasForeignKey(d => d.ClassId)
+                .OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<Semester>(entity =>

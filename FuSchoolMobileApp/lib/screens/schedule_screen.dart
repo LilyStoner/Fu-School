@@ -201,25 +201,29 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   const Divider(height: 20),
                   Row(
                     children: [
+                      const Icon(Icons.class_, size: 14, color: Colors.blue),
+                      const SizedBox(width: 4),
+                      Text("Lớp: ${schedule.className ?? '---'}", style: const TextStyle(fontSize: 12, color: Colors.blue, fontWeight: FontWeight.bold)),
+                      const SizedBox(width: 16),
                       const Icon(Icons.room, size: 14, color: Colors.grey),
                       const SizedBox(width: 4),
                       Text("Phòng: ${schedule.room ?? '---'}", style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                      const SizedBox(width: 16),
-                      const Icon(Icons.access_time, size: 14, color: Colors.grey),
-                      const SizedBox(width: 4),
-                      Text("Slot: ${schedule.slot.slotId}", style: const TextStyle(fontSize: 12, color: Colors.grey)),
                     ],
                   ),
-                  if (widget.isTeacher && schedule.studentName != null) ...[
-                    const Divider(height: 10),
-                    Row(
-                      children: [
-                        const Icon(Icons.person, size: 14, color: Colors.blue),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const Icon(Icons.access_time, size: 14, color: Colors.grey),
+                      const SizedBox(width: 4),
+                      Text("Tiết: ${schedule.slot.slotId}", style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                      if (widget.isTeacher && schedule.studentName != null) ...[
+                        const SizedBox(width: 16),
+                        const Icon(Icons.person, size: 14, color: Colors.orange),
                         const SizedBox(width: 4),
-                        Text("Học sinh: ${schedule.studentName}", style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.blue)),
+                        Expanded(child: Text("HS: ${schedule.studentName}", style: const TextStyle(fontSize: 12, color: Colors.orange, overflow: TextOverflow.ellipsis))),
                       ],
-                    ),
-                  ],
+                    ],
+                  ),
                 ],
               ),
             ),

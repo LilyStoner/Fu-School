@@ -7,6 +7,8 @@ class ScheduleModel {
   final SubjectModel subject;
   final SlotModel slot;
   final String? studentName;
+  final int? classId;
+  final String? className;
 
   ScheduleModel({
     required this.scheduleId,
@@ -17,6 +19,8 @@ class ScheduleModel {
     required this.subject,
     required this.slot,
     this.studentName,
+    this.classId,
+    this.className,
   });
 
   factory ScheduleModel.fromJson(Map<String, dynamic> json) {
@@ -29,6 +33,8 @@ class ScheduleModel {
       subject: SubjectModel.fromJson(json['subject']),
       slot: SlotModel.fromJson(json['slot']),
       studentName: json['studentName'],
+      classId: json['classId'],
+      className: json['className'],
     );
   }
 }

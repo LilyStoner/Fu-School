@@ -26,6 +26,7 @@ namespace Fu_School.Controllers
                     .Where(s => s.UserId == userId && s.Date == today)
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
+                    .Include(s => s.Class)
                     .OrderBy(s => s.Slot!.StartTime)
                     .Select(s => new ScheduleDto
                     {
@@ -45,7 +46,9 @@ namespace Fu_School.Controllers
                             SlotId = s.Slot.SlotId,
                             StartTime = s.Slot.StartTime,
                             EndTime = s.Slot.EndTime
-                        }
+                        },
+                        ClassId = s.ClassId,
+                        ClassName = s.Class != null ? s.Class.ClassName : null
                     })
                     .ToListAsync();
 
@@ -70,6 +73,7 @@ namespace Fu_School.Controllers
                     .Where(s => s.UserId == userId && s.Date >= startOfWeek && s.Date <= endOfWeek)
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
+                    .Include(s => s.Class)
                     .OrderBy(s => s.Date)
                     .ThenBy(s => s.Slot!.StartTime)
                     .Select(s => new ScheduleDto
@@ -90,7 +94,9 @@ namespace Fu_School.Controllers
                             SlotId = s.Slot.SlotId,
                             StartTime = s.Slot.StartTime,
                             EndTime = s.Slot.EndTime
-                        }
+                        },
+                        ClassId = s.ClassId,
+                        ClassName = s.Class != null ? s.Class.ClassName : null
                     })
                     .ToListAsync();
 
@@ -116,6 +122,7 @@ namespace Fu_School.Controllers
                     .Where(s => s.UserId == userId && s.Date == parsedDate)
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
+                    .Include(s => s.Class)
                     .OrderBy(s => s.Slot!.StartTime)
                     .Select(s => new ScheduleDto
                     {
@@ -135,7 +142,9 @@ namespace Fu_School.Controllers
                             SlotId = s.Slot.SlotId,
                             StartTime = s.Slot.StartTime,
                             EndTime = s.Slot.EndTime
-                        }
+                        },
+                        ClassId = s.ClassId,
+                        ClassName = s.Class != null ? s.Class.ClassName : null
                     })
                     .ToListAsync();
 
@@ -162,6 +171,7 @@ namespace Fu_School.Controllers
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
                     .Include(s => s.User)
+                    .Include(s => s.Class)
                     .OrderBy(s => s.Date)
                     .ThenBy(s => s.Slot!.StartTime)
                     .Select(s => new ScheduleDto
@@ -183,7 +193,9 @@ namespace Fu_School.Controllers
                             StartTime = s.Slot.StartTime,
                             EndTime = s.Slot.EndTime
                         },
-                        StudentName = s.User != null ? s.User.FullName : null
+                        StudentName = s.User != null ? s.User.FullName : null,
+                        ClassId = s.ClassId,
+                        ClassName = s.Class != null ? s.Class.ClassName : null
                     })
                     .ToListAsync();
 
@@ -206,6 +218,7 @@ namespace Fu_School.Controllers
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
                     .Include(s => s.User)
+                    .Include(s => s.Class)
                     .OrderBy(s => s.Slot!.StartTime)
                     .Select(s => new ScheduleDto
                     {
@@ -226,7 +239,9 @@ namespace Fu_School.Controllers
                             StartTime = s.Slot.StartTime,
                             EndTime = s.Slot.EndTime
                         },
-                        StudentName = s.User != null ? s.User.FullName : null
+                        StudentName = s.User != null ? s.User.FullName : null,
+                        ClassId = s.ClassId,
+                        ClassName = s.Class != null ? s.Class.ClassName : null
                     })
                     .ToListAsync();
 
@@ -253,6 +268,7 @@ namespace Fu_School.Controllers
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
                     .Include(s => s.User)
+                    .Include(s => s.Class)
                     .OrderBy(s => s.Slot!.StartTime)
                     .Select(s => new ScheduleDto
                     {
@@ -273,7 +289,9 @@ namespace Fu_School.Controllers
                             StartTime = s.Slot.StartTime,
                             EndTime = s.Slot.EndTime
                         },
-                        StudentName = s.User != null ? s.User.FullName : null
+                        StudentName = s.User != null ? s.User.FullName : null,
+                        ClassId = s.ClassId,
+                        ClassName = s.Class != null ? s.Class.ClassName : null
                     })
                     .ToListAsync();
 

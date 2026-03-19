@@ -324,6 +324,9 @@ namespace Fu_School.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ScheduleId"));
 
+                    b.Property<int?>("ClassId")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date");
 
@@ -352,6 +355,8 @@ namespace Fu_School.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("ScheduleId");
+
+                    b.HasIndex("ClassId");
 
                     b.HasIndex("SlotId");
 
@@ -700,6 +705,11 @@ namespace Fu_School.Migrations
 
             modelBuilder.Entity("Fu_School.Models.Schedule", b =>
                 {
+                    b.HasOne("Fu_School.Models.Class", "Class")
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Fu_School.Models.Slot", "Slot")
                         .WithMany("Schedules")
                         .HasForeignKey("SlotId")
@@ -719,6 +729,8 @@ namespace Fu_School.Migrations
                         .WithMany("Schedules")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Class");
 
                     b.Navigation("Slot");
 
