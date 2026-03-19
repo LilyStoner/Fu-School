@@ -1,0 +1,255 @@
+﻿using Fu_School.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace Fu_School.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    public class SeedController : ControllerBase
+    {
+        private readonly FuSchoolContext _context;
+
+        public SeedController(FuSchoolContext context)
+        {
+            _context = context;
+        }
+
+        [HttpPost("seed-data")]
+        public async Task<ActionResult> SeedData()
+        {
+            try
+            {
+                // Ki?m tra xem đ? có d? li?u chưa
+                if (await _context.Users.AnyAsync())
+                {
+                    return BadRequest("D? li?u đ? t?n t?i trong database!");
+                }
+
+                // Seed Users
+                var users = new List<User>
+                {
+                    new User { Phone = "0123456789", PasswordHash = "123456", FullName = "Nguy?n Văn An", Email = "an.nv@fpt.edu.vn", Role = "Student" },
+                    new User { Phone = "0987654321", PasswordHash = "123456", FullName = "Tr?n Th? B?nh", Email = "binh.tt@fpt.edu.vn", Role = "Student" },
+                    new User { Phone = "0111222333", PasswordHash = "123456", FullName = "Lê Văn Cư?ng", Email = "cuong.lv@fpt.edu.vn", Role = "Student" },
+                    new User { Phone = "0444555666", PasswordHash = "123456", FullName = "Ph?m Th? Dung", Email = "dung.pt@fpt.edu.vn", Role = "Student" },
+                    new User { Phone = "0777888999", PasswordHash = "admin123", FullName = "Nguy?n Văn Giáo", Email = "giao.nv@fpt.edu.vn", Role = "Teacher" }
+                };
+                await _context.Users.AddRangeAsync(users);
+
+                // Seed Subjects
+                var subjects = new List<Subject>
+                {
+                    new Subject { SubjectCode = "PRN231", SubjectName = "Building Cross-Platform Back-End Application With .NET" },
+                    new Subject { SubjectCode = "SWP391", SubjectName = "Software development project" },
+                    new Subject { SubjectCode = "PRJ301", SubjectName = "Java Web Application Development" },
+                    new Subject { SubjectCode = "DBI202", SubjectName = "Introduction to Databases" },
+                    new Subject { SubjectCode = "MAD101", SubjectName = "Mobile Application Development" },
+                    new Subject { SubjectCode = "SWE201c", SubjectName = "Introduction to Software Engineering" },
+                    new Subject { SubjectCode = "OSG202", SubjectName = "Operating Systems" },
+                    new Subject { SubjectCode = "LAB211", SubjectName = "OOP with Java Lab" }
+                };
+                await _context.Subjects.AddRangeAsync(subjects);
+
+                // Seed Semesters
+                var semesters = new List<Semester>
+                {
+                    new Semester { SemesterName = "Spring 2024", StartDate = new DateOnly(2024, 1, 15), EndDate = new DateOnly(2024, 5, 15) },
+                    new Semester { SemesterName = "Summer 2024", StartDate = new DateOnly(2024, 5, 20), EndDate = new DateOnly(2024, 8, 20) },
+                    new Semester { SemesterName = "Fall 2024", StartDate = new DateOnly(2024, 9, 1), EndDate = new DateOnly(2024, 12, 20) },
+                    new Semester { SemesterName = "Spring 2025", StartDate = new DateOnly(2025, 1, 13), EndDate = new DateOnly(2025, 5, 13) }
+                };
+                await _context.Semesters.AddRangeAsync(semesters);
+
+                // Save đ? có ID cho các b?ng trên
+                await _context.SaveChangesAsync();
+
+                // Seed News
+                var news = new List<News>
+                {
+                    new News 
+                    { 
+                        Title = "Thông báo l?ch thi cu?i k? Fall 2024",
+                        Content = "Kính g?i các sinh viên, trư?ng thông báo l?ch thi cu?i k? Fall 2024 s? di?n ra t? ngày 15/12/2024 đ?n 25/12/2024. Các em vui l?ng theo d?i l?ch thi chi ti?t trên h? th?ng.",
+                        PublishDate = new DateTime(2024, 11, 1, 9, 0, 0)
+                    },
+                    new News 
+                    { 
+                        Title = "H?c b?ng xu?t s?c k? Spring 2024",
+                        Content = "Trư?ng FPT University thông báo danh sách sinh viên đ?t h?c b?ng xu?t s?c k? Spring 2024. Xin chúc m?ng các em đ? đ?t đư?c thành tích cao trong h?c t?p.",
+                        PublishDate = new DateTime(2024, 10, 15, 14, 30, 0)
+                    },
+                    new News 
+                    { 
+                        Title = "Hư?ng d?n đăng k? môn h?c k? Spring 2025",
+                        Content = "Kính g?i các sinh viên, th?i gian đăng k? môn h?c cho k? Spring 2025 s? b?t đ?u t? ngày 1/12/2024. Các em vui l?ng chu?n b? k? ho?ch h?c t?p và đăng k? đúng th?i h?n.",
+                        PublishDate = new DateTime(2024, 11, 20, 10, 0, 0)
+                    },
+                    new News 
+                    { 
+                        Title = "L?ch ngh? T?t Nguyên Đán 2025",
+                        Content = "Trư?ng FPT University thông báo l?ch ngh? T?t Nguyên Đán 2025 t? ngày 26/1/2025 đ?n h?t ngày 2/2/2025. Sinh viên s? tr? l?i h?c t?p t? th? 2, ngày 3/2/2025.",
+                        PublishDate = new DateTime(2024, 12, 1, 8, 0, 0)
+                    },
+                    new News 
+                    { 
+                        Title = "Cu?c thi l?p tr?nh FPT Coding Contest 2024",
+                        Content = "Trư?ng t? ch?c cu?c thi l?p tr?nh FPT Coding Contest 2024 dành cho sinh viên các ngành CNTT. Th?i gian đăng k? đ?n h?t ngày 20/12/2024. Gi?i thư?ng h?p d?n đang ch? đón các b?n!",
+                        PublishDate = new DateTime(2024, 11, 25, 16, 45, 0)
+                    }
+                };
+                await _context.News.AddRangeAsync(news);
+
+                // Seed Schedules
+                var schedules = new List<Schedule>();
+                
+                // Lấy ngày thứ 2 của tuần hiện tại để làm mốc
+                var todayForSeed = DateOnly.FromDateTime(DateTime.Now);
+                var diff = (7 + (todayForSeed.DayOfWeek - DayOfWeek.Monday)) % 7;
+                var currentMonday = todayForSeed.AddDays(-1 * diff);
+
+                // Seed lịch học từ 2 tuần trước đến 3 tuần sau (tổng cộng 6 tuần)
+                for (int weekOffset = -2; weekOffset <= 3; weekOffset++)
+                {
+                    var currentWeek = currentMonday.AddDays(weekOffset * 7);
+                    
+                    // Lịch cho sinh viên 1 (UserId = 1)
+                    // PRN231 - Thứ 2, slot 1
+                    schedules.Add(new Schedule 
+                    { 
+                        UserId = 1, SubjectId = 1, SlotId = 1, 
+                        Date = currentWeek, Room = "DE-C205", IsOnline = false 
+                    });
+                    
+                    // SWP391 - Thứ 3, slot 3
+                    schedules.Add(new Schedule 
+                    { 
+                        UserId = 1, SubjectId = 2, SlotId = 3, 
+                        Date = currentWeek.AddDays(1), Room = "AL-L301", IsOnline = false 
+                    });
+                    
+                    // PRJ301 - Thứ 4, slot 2
+                    schedules.Add(new Schedule 
+                    { 
+                        UserId = 1, SubjectId = 3, SlotId = 2, 
+                        Date = currentWeek.AddDays(2), Room = "DE-C301", IsOnline = false 
+                    });
+                    
+                    // MAD101 - Thứ 5, slot 4 (Online)
+                    schedules.Add(new Schedule 
+                    { 
+                        UserId = 1, SubjectId = 5, SlotId = 4, 
+                        Date = currentWeek.AddDays(3), Room = null, IsOnline = true, 
+                        MeetUrl = "https://meet.google.com/abc-defg-hij" 
+                    });
+
+                    // Lịch cho sinh viên 2 (UserId = 2)
+                    // DBI202 - Thứ 2, slot 2
+                    schedules.Add(new Schedule 
+                    { 
+                        UserId = 2, SubjectId = 4, SlotId = 2, 
+                        Date = currentWeek, Room = "NVH-601", IsOnline = false 
+                    });
+                    
+                    // SWE201c - Thứ 3, slot 1
+                    schedules.Add(new Schedule 
+                    { 
+                        UserId = 2, SubjectId = 6, SlotId = 1, 
+                        Date = currentWeek.AddDays(1), Room = "DE-C203", IsOnline = false 
+                    });
+                    
+                    // OSG202 - Thứ 5, slot 3
+                    schedules.Add(new Schedule 
+                    { 
+                        UserId = 2, SubjectId = 7, SlotId = 3, 
+                        Date = currentWeek.AddDays(3), Room = "AL-L201", IsOnline = false 
+                    });
+                    
+                    // LAB211 - Thứ 6, slot 2
+                    schedules.Add(new Schedule 
+                    { 
+                        UserId = 2, SubjectId = 8, SlotId = 2, 
+                        Date = currentWeek.AddDays(4), Room = "DE-C304", IsOnline = false 
+                    });
+                }
+
+                await _context.Schedules.AddRangeAsync(schedules);
+
+                // Seed Grades
+                var grades = new List<Grade>
+                {
+                    // Đi?m c?a sinh viên 1 - K? Spring 2024 (SemesterId = 1)
+                    new Grade { UserId = 1, SubjectId = 4, SemesterId = 1, AverageScore = 8.5m, Status = "Passed" },
+                    new Grade { UserId = 1, SubjectId = 6, SemesterId = 1, AverageScore = 7.8m, Status = "Passed" },
+                    new Grade { UserId = 1, SubjectId = 8, SemesterId = 1, AverageScore = 9.2m, Status = "Passed" },
+                    
+                    // Đi?m c?a sinh viên 1 - K? Summer 2024 (SemesterId = 2)
+                    new Grade { UserId = 1, SubjectId = 3, SemesterId = 2, AverageScore = 7.5m, Status = "Passed" },
+                    new Grade { UserId = 1, SubjectId = 7, SemesterId = 2, AverageScore = 6.8m, Status = "Passed" },
+                    
+                    // Đi?m đang h?c k? Fall 2024 (SemesterId = 3)
+                    new Grade { UserId = 1, SubjectId = 1, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+                    new Grade { UserId = 1, SubjectId = 2, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+                    new Grade { UserId = 1, SubjectId = 5, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+
+                    // Đi?m c?a sinh viên 2 - K? Spring 2024
+                    new Grade { UserId = 2, SubjectId = 1, SemesterId = 1, AverageScore = 8.0m, Status = "Passed" },
+                    new Grade { UserId = 2, SubjectId = 3, SemesterId = 1, AverageScore = 7.2m, Status = "Passed" },
+                    new Grade { UserId = 2, SubjectId = 5, SemesterId = 1, AverageScore = 8.8m, Status = "Passed" },
+                    
+                    // Đi?m c?a sinh viên 2 - K? Summer 2024  
+                    new Grade { UserId = 2, SubjectId = 2, SemesterId = 2, AverageScore = 6.5m, Status = "Passed" },
+                    
+                    // Đi?m đang h?c k? Fall 2024
+                    new Grade { UserId = 2, SubjectId = 4, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+                    new Grade { UserId = 2, SubjectId = 6, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+                    new Grade { UserId = 2, SubjectId = 7, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+                    new Grade { UserId = 2, SubjectId = 8, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+
+                    // Đi?m c?a sinh viên 3
+                    new Grade { UserId = 3, SubjectId = 4, SemesterId = 1, AverageScore = 5.5m, Status = "Passed" },
+                    new Grade { UserId = 3, SubjectId = 6, SemesterId = 1, AverageScore = 4.8m, Status = "Failed" },
+                    new Grade { UserId = 3, SubjectId = 8, SemesterId = 2, AverageScore = 7.0m, Status = "Passed" },
+
+                    // Đi?m c?a sinh viên 4
+                    new Grade { UserId = 4, SubjectId = 1, SemesterId = 1, AverageScore = 9.0m, Status = "Passed" },
+                    new Grade { UserId = 4, SubjectId = 3, SemesterId = 1, AverageScore = 8.5m, Status = "Passed" },
+                    new Grade { UserId = 4, SubjectId = 5, SemesterId = 2, AverageScore = 9.5m, Status = "Passed" }
+                };
+                await _context.Grades.AddRangeAsync(grades);
+
+                await _context.SaveChangesAsync();
+
+                return Ok("Seed data thành công!");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"L?i khi seed data: {ex.Message}");
+            }
+        }
+
+        [HttpPost("clear-data")]
+        public async Task<ActionResult> ClearData()
+        {
+            try
+            {
+                // Xóa d? li?u theo th? t? đ? tránh l?i foreign key
+                _context.Grades.RemoveRange(_context.Grades);
+                _context.Schedules.RemoveRange(_context.Schedules);
+                _context.Attendances.RemoveRange(_context.Attendances);
+                _context.News.RemoveRange(_context.News);
+                _context.Semesters.RemoveRange(_context.Semesters);
+                _context.Subjects.RemoveRange(_context.Subjects);
+                _context.Users.RemoveRange(_context.Users);
+
+                await _context.SaveChangesAsync();
+
+                return Ok("Xóa d? li?u thành công!");
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"L?i khi xóa data: {ex.Message}");
+            }
+        }
+    }
+}

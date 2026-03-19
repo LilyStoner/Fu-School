@@ -1,0 +1,356 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\openapi.yaml||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\openapi.yaml||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\controllers\\schedulecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\controllers\\schedulecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\controllers\\assignmentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\controllers\\assignmentcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\controllers\\seedcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\controllers\\seedcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\api_documentation.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\api_documentation.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\fu-school_api_collection.postman_collection.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\fu-school_api_collection.postman_collection.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\readme.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\readme.md||{EFC0BB08-EA7D-40C6-A696-C870411A895B}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\controllers\\newscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\controllers\\newscontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\models\\fuschoolcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\models\\fuschoolcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\models\\dtos\\loginrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\models\\dtos\\loginrequest.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\models\\dtos\\loginresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\models\\dtos\\loginresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\models\\dtos\\scheduledto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\models\\dtos\\scheduledto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\models\\dtos\\gradedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\models\\dtos\\gradedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\controllers\\authcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\controllers\\gradecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\controllers\\gradecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|d:\\racruoi\\prm\\fuschool\\fu-schoolsever\\fu-school\\controllers\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9415469C-A80B-4E6B-A8E4-262F08C4B824}|Fu-School\\Fu-School.csproj|solutionrelative:fu-school\\controllers\\usercontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 64,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c64b9c2-e352-428e-a56d-0ace190b99a6}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{40ea2e6b-2121-4bb8-a43e-c83c04b51041}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            }
+          ]
+        },
+        {
+          "DockedHeight": 92,
+          "SelectedChildIndex": 10,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:46:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:129:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:47:0:{e8034f19-ab72-4f06-83fd-f6832b41aa63}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:49:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:47:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Microsoft.Common.CurrentVersion.targets",
+              "DocumentMoniker": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "ToolTip": "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\amd64\\Microsoft.Common.CurrentVersion.targets",
+              "ViewState": "AgIAAPkUAAAAAAAAAAAIwBEVAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
+              "WhenOpened": "2026-03-18T20:16:15.615Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "AssignmentController.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\AssignmentController.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Controllers\\AssignmentController.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\AssignmentController.cs",
+              "RelativeToolTip": "Fu-School\\Controllers\\AssignmentController.cs",
+              "ViewState": "AgIAACcAAAAAAAAAAAAYwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-18T15:15:38.496Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "openapi.yaml",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\openapi.yaml",
+              "RelativeDocumentMoniker": "Fu-School\\openapi.yaml",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\openapi.yaml",
+              "RelativeToolTip": "Fu-School\\openapi.yaml",
+              "ViewState": "AgIAAAcCAAAAAAAAAAAAAA0CAAAVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003775|",
+              "WhenOpened": "2026-03-11T07:11:37.046Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "FU-School_API_Collection.postman_collection.json",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\FU-School_API_Collection.postman_collection.json",
+              "RelativeDocumentMoniker": "Fu-School\\FU-School_API_Collection.postman_collection.json",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\FU-School_API_Collection.postman_collection.json",
+              "RelativeToolTip": "Fu-School\\FU-School_API_Collection.postman_collection.json",
+              "ViewState": "AgIAAAwAAAAAAAAAAIBJwAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-03-06T09:27:21.374Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "README.md",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\README.md",
+              "RelativeDocumentMoniker": "Fu-School\\README.md",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\README.md",
+              "RelativeToolTip": "Fu-School\\README.md",
+              "ViewState": "AgIAAJkAAAAAAAAAAIBJwMUAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-03-06T09:26:58.958Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "API_DOCUMENTATION.md",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\API_DOCUMENTATION.md",
+              "RelativeDocumentMoniker": "Fu-School\\API_DOCUMENTATION.md",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\API_DOCUMENTATION.md",
+              "RelativeToolTip": "Fu-School\\API_DOCUMENTATION.md",
+              "ViewState": "AgIAAE4AAAAAAAAAAIBJwIgBAAADAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001818|",
+              "WhenOpened": "2026-03-06T09:26:33.734Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "NewsController.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\NewsController.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Controllers\\NewsController.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\NewsController.cs",
+              "RelativeToolTip": "Fu-School\\Controllers\\NewsController.cs",
+              "ViewState": "AgIAAEsAAAAAAAAAAAAQwGcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:16:47.964Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "SeedController.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\SeedController.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Controllers\\SeedController.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\SeedController.cs",
+              "RelativeToolTip": "Fu-School\\Controllers\\SeedController.cs",
+              "ViewState": "AgIAAEoAAAAAAAAAAAAuwL8AAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:23:21.082Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "FuSchoolContext.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\FuSchoolContext.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Models\\FuSchoolContext.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\FuSchoolContext.cs",
+              "RelativeToolTip": "Fu-School\\Models\\FuSchoolContext.cs",
+              "ViewState": "AgIAAH4AAAAAAAAAAIBJwJQAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:08:48.012Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "LoginRequest.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\DTOs\\LoginRequest.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Models\\DTOs\\LoginRequest.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\DTOs\\LoginRequest.cs",
+              "RelativeToolTip": "Fu-School\\Models\\DTOs\\LoginRequest.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:11:52.083Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "ScheduleDto.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\DTOs\\ScheduleDto.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Models\\DTOs\\ScheduleDto.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\DTOs\\ScheduleDto.cs",
+              "RelativeToolTip": "Fu-School\\Models\\DTOs\\ScheduleDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:12:01.196Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "LoginResponse.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\DTOs\\LoginResponse.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Models\\DTOs\\LoginResponse.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\DTOs\\LoginResponse.cs",
+              "RelativeToolTip": "Fu-School\\Models\\DTOs\\LoginResponse.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:11:55.843Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "GradeDto.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\DTOs\\GradeDto.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Models\\DTOs\\GradeDto.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Models\\DTOs\\GradeDto.cs",
+              "RelativeToolTip": "Fu-School\\Models\\DTOs\\GradeDto.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:12:04.747Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "AuthController.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\AuthController.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Controllers\\AuthController.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\AuthController.cs",
+              "RelativeToolTip": "Fu-School\\Controllers\\AuthController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAE8AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:12:13.846Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "UserController.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\UserController.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Controllers\\UserController.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\UserController.cs",
+              "RelativeToolTip": "Fu-School\\Controllers\\UserController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAGYAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:13:01.05Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "GradeController.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\GradeController.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Controllers\\GradeController.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\GradeController.cs",
+              "RelativeToolTip": "Fu-School\\Controllers\\GradeController.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAHsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:12:50.216Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ScheduleController.cs",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\ScheduleController.cs",
+              "RelativeDocumentMoniker": "Fu-School\\Controllers\\ScheduleController.cs",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\Controllers\\ScheduleController.cs",
+              "RelativeToolTip": "Fu-School\\Controllers\\ScheduleController.cs",
+              "ViewState": "AgIAAOEAAAAAAAAAAIAwwOQAAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-06T09:12:32.236Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\appsettings.json",
+              "RelativeDocumentMoniker": "Fu-School\\appsettings.json",
+              "ToolTip": "D:\\RacRuoi\\prm\\fuschool\\Fu-SchoolSever\\Fu-School\\appsettings.json",
+              "RelativeToolTip": "Fu-School\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAABFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-03-06T09:07:43.173Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

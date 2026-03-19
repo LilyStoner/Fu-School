@@ -1,0 +1,532 @@
+openapi: 3.0.3
+info:
+  title: FU-School API
+  description: API for FU-School mobile application - Student management system for FPT University
+  version: 1.0.0
+  contact:
+    name: FU-School Support
+    email: support@fpt.edu.vn
+servers:
+  - url: https://localhost:5001/api
+    description: Development server (HTTPS)
+  - url: http://localhost:5000/api  
+    description: Development server (HTTP)
+
+tags:
+  - name: Authentication
+    description: User authentication endpoints
+  - name: Schedule
+    description: Schedule management endpoints
+  - name: Grades
+    description: Grade management endpoints
+  - name: User
+    description: User management endpoints
+  - name: News
+    description: News management endpoints
+  - name: Seed
+    description: Data seeding endpoints
+
+paths:
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: User login
+      description: Authenticate user with phone and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              phone: "0123456789"
+              password: "123456"
+      responses:
+        '200':
+          description: Login response (success or failure)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+
+  /schedule/user/{userId}:
+    get:
+      tags:
+        - Schedule
+      summary: Get all schedules for user
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: List of schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleDto'
+
+  /schedule/user/{userId}/today:
+    get:
+      tags:
+        - Schedule
+      summary: Get today's schedule for user
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: Today's schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleDto'
+
+  /schedule/user/{userId}/week:
+    get:
+      tags:
+        - Schedule
+      summary: Get this week's schedule for user
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: This week's schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleDto'
+
+  /schedule/user/{userId}/date/{date}:
+    get:
+      tags:
+        - Schedule
+      summary: Get schedule for specific date
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            format: date
+          example: "2024-09-02"
+      responses:
+        '200':
+          description: Schedules for specific date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduleDto'
+        '400':
+          description: Invalid date format
+
+  /grade/user/{userId}:
+    get:
+      tags:
+        - Grades
+      summary: Get all grades for user
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: List of grades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GradeDto'
+
+  /grade/user/{userId}/semester/{semesterId}:
+    get:
+      tags:
+        - Grades
+      summary: Get grades by semester
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - name: semesterId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Grades for specific semester
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GradeDto'
+
+  /grade/user/{userId}/summary:
+    get:
+      tags:
+        - Grades
+      summary: Get grade summary (GPA calculation)
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: Grade summary with GPA
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradeSummary'
+
+  /grade/semesters:
+    get:
+      tags:
+        - Grades
+      summary: Get all semesters
+      responses:
+        '200':
+          description: List of semesters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SemesterDto'
+
+  /user/{userId}:
+    get:
+      tags:
+        - User
+      summary: Get user information
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: User information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDto'
+        '404':
+          description: User not found
+    put:
+      tags:
+        - User
+      summary: Update user information
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: Update successful
+        '404':
+          description: User not found
+
+  /user/{userId}/change-password:
+    post:
+      tags:
+        - User
+      summary: Change user password
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Password changed successfully
+        '400':
+          description: Invalid old password
+        '404':
+          description: User not found
+
+  /news:
+    get:
+      tags:
+        - News
+      summary: Get all news
+      responses:
+        '200':
+          description: List of news
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NewsDto'
+
+  /news/{newsId}:
+    get:
+      tags:
+        - News
+      summary: Get news by ID
+      parameters:
+        - name: newsId
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: News details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewsDto'
+        '404':
+          description: News not found
+
+  /news/latest/{count}:
+    get:
+      tags:
+        - News
+      summary: Get latest news
+      parameters:
+        - name: count
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+          example: 5
+      responses:
+        '200':
+          description: Latest news
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NewsDto'
+
+  /seed/seed-data:
+    post:
+      tags:
+        - Seed
+      summary: Seed sample data
+      responses:
+        '200':
+          description: Data seeded successfully
+        '400':
+          description: Data already exists
+
+  /seed/clear-data:
+    post:
+      tags:
+        - Seed
+      summary: Clear all data
+      responses:
+        '200':
+          description: Data cleared successfully
+
+components:
+  parameters:
+    UserIdPath:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: integer
+      example: 1
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - phone
+        - password
+      properties:
+        phone:
+          type: string
+          example: "0123456789"
+        password:
+          type: string
+          example: "123456"
+
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserDto'
+
+    UserDto:
+      type: object
+      properties:
+        userId:
+          type: integer
+        phone:
+          type: string
+        fullName:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+        role:
+          type: string
+          nullable: true
+
+    ScheduleDto:
+      type: object
+      properties:
+        scheduleId:
+          type: integer
+        date:
+          type: string
+          format: date
+        room:
+          type: string
+          nullable: true
+        isOnline:
+          type: boolean
+          nullable: true
+        meetUrl:
+          type: string
+          nullable: true
+        subject:
+          $ref: '#/components/schemas/SubjectDto'
+        slot:
+          $ref: '#/components/schemas/SlotDto'
+
+    SubjectDto:
+      type: object
+      properties:
+        subjectId:
+          type: integer
+        subjectCode:
+          type: string
+        subjectName:
+          type: string
+
+    SlotDto:
+      type: object
+      properties:
+        slotId:
+          type: integer
+        startTime:
+          type: string
+          format: time
+        endTime:
+          type: string
+          format: time
+
+    GradeDto:
+      type: object
+      properties:
+        gradeId:
+          type: integer
+        averageScore:
+          type: number
+          format: decimal
+          nullable: true
+        status:
+          type: string
+          nullable: true
+        subject:
+          $ref: '#/components/schemas/SubjectDto'
+        semester:
+          $ref: '#/components/schemas/SemesterDto'
+
+    SemesterDto:
+      type: object
+      properties:
+        semesterId:
+          type: integer
+        semesterName:
+          type: string
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        endDate:
+          type: string
+          format: date
+          nullable: true
+
+    GradeSummary:
+      type: object
+      properties:
+        overallGPA:
+          type: number
+          format: decimal
+        totalSubjects:
+          type: integer
+        passedSubjects:
+          type: integer
+        failedSubjects:
+          type: integer
+        semesterSummaries:
+          type: array
+          items:
+            $ref: '#/components/schemas/SemesterSummary'
+
+    SemesterSummary:
+      type: object
+      properties:
+        semesterId:
+          type: integer
+        semesterName:
+          type: string
+        gpa:
+          type: number
+          format: decimal
+        subjectCount:
+          type: integer
+        passedCount:
+          type: integer
+        failedCount:
+          type: integer
+
+    NewsDto:
+      type: object
+      properties:
+        newsId:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+          nullable: true
+        publishDate:
+          type: string
+          format: date-time
+          nullable: true
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          nullable: true
+        email:
+          type: string
+          nullable: true
+
+    ChangePasswordRequest:
+      type: object
+      required:
+        - oldPassword
+        - newPassword
+      properties:
+        oldPassword:
+          type: string
+        newPassword:
+          type: string

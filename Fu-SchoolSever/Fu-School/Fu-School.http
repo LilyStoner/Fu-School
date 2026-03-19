@@ -1,0 +1,6 @@
+@Fu_School_HostAddress = http://localhost:5182
+
+GET {{Fu_School_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

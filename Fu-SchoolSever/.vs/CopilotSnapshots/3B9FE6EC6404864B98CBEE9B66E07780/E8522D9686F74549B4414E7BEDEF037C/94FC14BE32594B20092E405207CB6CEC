@@ -1,0 +1,148 @@
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+
+namespace Fu_School.Models;
+
+public partial class FuSchoolContext : DbContext
+{
+    public FuSchoolContext()
+    {
+    }
+
+    public FuSchoolContext(DbContextOptions<FuSchoolContext> options)
+        : base(options)
+    {
+    }
+
+    public virtual DbSet<Attendance> Attendances { get; set; }
+
+    public virtual DbSet<Grade> Grades { get; set; }
+
+    public virtual DbSet<News> News { get; set; }
+
+    public virtual DbSet<Schedule> Schedules { get; set; }
+
+    public virtual DbSet<Semester> Semesters { get; set; }
+
+    public virtual DbSet<Slot> Slots { get; set; }
+
+    public virtual DbSet<Subject> Subjects { get; set; }
+
+    public virtual DbSet<User> Users { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+        => optionsBuilder.UseSqlServer("Server=LilyStoner;uid=sa;password=123456;Database=FU-School;Encrypt=True;TrustServerCertificate=True;");
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Attendance>(entity =>
+        {
+            entity.HasKey(e => e.AttendanceId).HasName("PK__Attendan__8B69261C07375A62");
+
+            entity.ToTable("Attendance");
+
+            entity.Property(e => e.Status).HasMaxLength(20);
+            entity.Property(e => e.UpdateTime)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+
+            entity.HasOne(d => d.Schedule).WithMany(p => p.Attendances)
+                .HasForeignKey(d => d.ScheduleId)
+                .HasConstraintName("FK__Attendanc__Sched__47DBAE45");
+        });
+
+        modelBuilder.Entity<Grade>(entity =>
+        {
+            entity.HasKey(e => e.GradeId).HasName("PK__Grades__54F87A571DFDD7E8");
+
+            entity.Property(e => e.AverageScore).HasColumnType("decimal(4, 2)");
+            entity.Property(e => e.Status).HasMaxLength(20);
+
+            entity.HasOne(d => d.Semester).WithMany(p => p.Grades)
+                .HasForeignKey(d => d.SemesterId)
+                .HasConstraintName("FK__Grades__Semester__4D94879B");
+
+            entity.HasOne(d => d.Subject).WithMany(p => p.Grades)
+                .HasForeignKey(d => d.SubjectId)
+                .HasConstraintName("FK__Grades__SubjectI__4CA06362");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Grades)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK__Grades__UserId__4BAC3F29");
+        });
+
+        modelBuilder.Entity<News>(entity =>
+        {
+            entity.HasKey(e => e.NewsId).HasName("PK__News__954EBDF3C0CBC541");
+
+            entity.Property(e => e.PublishDate)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.Property(e => e.Title).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<Schedule>(entity =>
+        {
+            entity.HasKey(e => e.ScheduleId).HasName("PK__Schedule__9C8A5B494F4E889F");
+
+            entity.Property(e => e.IsOnline).HasDefaultValue(false);
+            entity.Property(e => e.Room).HasMaxLength(50);
+
+            entity.HasOne(d => d.Slot).WithMany(p => p.Schedules)
+                .HasForeignKey(d => d.SlotId)
+                .HasConstraintName("FK__Schedules__SlotI__440B1D61");
+
+            entity.HasOne(d => d.Subject).WithMany(p => p.Schedules)
+                .HasForeignKey(d => d.SubjectId)
+                .HasConstraintName("FK__Schedules__Subje__4316F928");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Schedules)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK__Schedules__UserI__4222D4EF");
+        });
+
+        modelBuilder.Entity<Semester>(entity =>
+        {
+            entity.HasKey(e => e.SemesterId).HasName("PK__Semester__043301DD70D04A28");
+
+            entity.Property(e => e.SemesterName).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<Slot>(entity =>
+        {
+            entity.HasKey(e => e.SlotId).HasName("PK__Slots__0A124AAFBDE6ABFA");
+
+            entity.Property(e => e.SlotId).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<Subject>(entity =>
+        {
+            entity.HasKey(e => e.SubjectId).HasName("PK__Subjects__AC1BA3A8B022CE24");
+
+            entity.HasIndex(e => e.SubjectCode, "UQ__Subjects__9F7CE1A995DDEBFB").IsUnique();
+
+            entity.Property(e => e.SubjectCode).HasMaxLength(20);
+            entity.Property(e => e.SubjectName).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("PK__Users__1788CC4C80C4CEE9");
+
+            entity.HasIndex(e => e.Phone, "UQ__Users__5C7E359E186CEBFF").IsUnique();
+
+            entity.Property(e => e.Email).HasMaxLength(100);
+            entity.Property(e => e.FullName).HasMaxLength(100);
+            entity.Property(e => e.Phone).HasMaxLength(15);
+            entity.Property(e => e.Role)
+                .HasMaxLength(20)
+                .HasDefaultValue("Student");
+        });
+
+        OnModelCreatingPartial(modelBuilder);
+    }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+}

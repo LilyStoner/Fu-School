@@ -1,0 +1,335 @@
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+
+namespace Fu_School.Models;
+
+public partial class FuSchoolContext : DbContext
+{
+    public FuSchoolContext()
+    {
+    }
+
+    public FuSchoolContext(DbContextOptions<FuSchoolContext> options)
+        : base(options)
+    {
+    }
+
+    public virtual DbSet<Attendance> Attendances { get; set; }
+
+    public virtual DbSet<Grade> Grades { get; set; }
+
+    public virtual DbSet<News> News { get; set; }
+
+    public virtual DbSet<Schedule> Schedules { get; set; }
+
+    public virtual DbSet<Semester> Semesters { get; set; }
+
+    public virtual DbSet<Slot> Slots { get; set; }
+
+    public virtual DbSet<Subject> Subjects { get; set; }
+
+    public virtual DbSet<User> Users { get; set; }
+
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+        => optionsBuilder.UseSqlServer("Server=LilyStoner;uid=sa;password=123456;Database=FU-School;Encrypt=True;TrustServerCertificate=True;");
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Attendance>(entity =>
+        {
+            entity.HasKey(e => e.AttendanceId).HasName("PK__Attendan__8B69261C07375A62");
+
+            entity.ToTable("Attendance");
+
+            entity.Property(e => e.Status).HasMaxLength(20);
+            entity.Property(e => e.UpdateTime)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+
+            entity.HasOne(d => d.Schedule).WithMany(p => p.Attendances)
+                .HasForeignKey(d => d.ScheduleId)
+                .HasConstraintName("FK__Attendanc__Sched__47DBAE45");
+        });
+
+        modelBuilder.Entity<Grade>(entity =>
+        {
+            entity.HasKey(e => e.GradeId).HasName("PK__Grades__54F87A571DFDD7E8");
+
+            entity.Property(e => e.AverageScore).HasColumnType("decimal(4, 2)");
+            entity.Property(e => e.Status).HasMaxLength(20);
+
+            entity.HasOne(d => d.Semester).WithMany(p => p.Grades)
+                .HasForeignKey(d => d.SemesterId)
+                .HasConstraintName("FK__Grades__Semester__4D94879B");
+
+            entity.HasOne(d => d.Subject).WithMany(p => p.Grades)
+                .HasForeignKey(d => d.SubjectId)
+                .HasConstraintName("FK__Grades__SubjectI__4CA06362");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Grades)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK__Grades__UserId__4BAC3F29");
+        });
+
+        modelBuilder.Entity<News>(entity =>
+        {
+            entity.HasKey(e => e.NewsId).HasName("PK__News__954EBDF3C0CBC541");
+
+            entity.Property(e => e.PublishDate)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.Property(e => e.Title).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<Schedule>(entity =>
+        {
+            entity.HasKey(e => e.ScheduleId).HasName("PK__Schedule__9C8A5B494F4E889F");
+
+            entity.Property(e => e.IsOnline).HasDefaultValue(false);
+            entity.Property(e => e.Room).HasMaxLength(50);
+
+            entity.HasOne(d => d.Slot).WithMany(p => p.Schedules)
+                .HasForeignKey(d => d.SlotId)
+                .HasConstraintName("FK__Schedules__SlotI__440B1D61");
+
+            entity.HasOne(d => d.Subject).WithMany(p => p.Schedules)
+                .HasForeignKey(d => d.SubjectId)
+                .HasConstraintName("FK__Schedules__Subje__4316F928");
+
+            entity.HasOne(d => d.User).WithMany(p => p.Schedules)
+                .HasForeignKey(d => d.UserId)
+                .HasConstraintName("FK__Schedules__UserI__4222D4EF");
+        });
+
+        modelBuilder.Entity<Semester>(entity =>
+        {
+            entity.HasKey(e => e.SemesterId).HasName("PK__Semester__043301DD70D04A28");
+
+            entity.Property(e => e.SemesterName).HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<Slot>(entity =>
+        {
+            entity.HasKey(e => e.SlotId).HasName("PK__Slots__0A124AAFBDE6ABFA");
+
+            entity.Property(e => e.SlotId).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<Subject>(entity =>
+        {
+            entity.HasKey(e => e.SubjectId).HasName("PK__Subjects__AC1BA3A8B022CE24");
+
+            entity.HasIndex(e => e.SubjectCode, "UQ__Subjects__9F7CE1A995DDEBFB").IsUnique();
+
+            entity.Property(e => e.SubjectCode).HasMaxLength(20);
+            entity.Property(e => e.SubjectName).HasMaxLength(200);
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(e => e.UserId).HasName("PK__Users__1788CC4C80C4CEE9");
+
+            entity.HasIndex(e => e.Phone, "UQ__Users__5C7E359E186CEBFF").IsUnique();
+
+            entity.Property(e => e.Email).HasMaxLength(100);
+            entity.Property(e => e.FullName).HasMaxLength(100);
+            entity.Property(e => e.Phone).HasMaxLength(15);
+            entity.Property(e => e.Role)
+                .HasMaxLength(20)
+                .HasDefaultValue("Student");
+        });
+
+        OnModelCreatingPartial(modelBuilder);
+    }
+
+    partial void OnModelCreatingPartial(ModelBuilder modelBuilder)
+    {
+        // Seed Users
+        modelBuilder.Entity<User>().HasData(
+            new User { UserId = 1, Phone = "0123456789", PasswordHash = "123456", FullName = "Nguyễn Văn An", Email = "an.nv@fpt.edu.vn", Role = "Student" },
+            new User { UserId = 2, Phone = "0987654321", PasswordHash = "123456", FullName = "Trần Thị Bình", Email = "binh.tt@fpt.edu.vn", Role = "Student" },
+            new User { UserId = 3, Phone = "0111222333", PasswordHash = "123456", FullName = "Lê Văn Cường", Email = "cuong.lv@fpt.edu.vn", Role = "Student" },
+            new User { UserId = 4, Phone = "0444555666", PasswordHash = "123456", FullName = "Phạm Thị Dung", Email = "dung.pt@fpt.edu.vn", Role = "Student" },
+            new User { UserId = 5, Phone = "0777888999", PasswordHash = "admin123", FullName = "Nguyễn Văn Giáo", Email = "giao.nv@fpt.edu.vn", Role = "Teacher" }
+        );
+
+        // Seed Subjects
+        modelBuilder.Entity<Subject>().HasData(
+            new Subject { SubjectId = 1, SubjectCode = "PRN231", SubjectName = "Building Cross-Platform Back-End Application With .NET" },
+            new Subject { SubjectId = 2, SubjectCode = "SWP391", SubjectName = "Software development project" },
+            new Subject { SubjectId = 3, SubjectCode = "PRJ301", SubjectName = "Java Web Application Development" },
+            new Subject { SubjectId = 4, SubjectCode = "DBI202", SubjectName = "Introduction to Databases" },
+            new Subject { SubjectId = 5, SubjectCode = "MAD101", SubjectName = "Mobile Application Development" },
+            new Subject { SubjectId = 6, SubjectCode = "SWE201c", SubjectName = "Introduction to Software Engineering" },
+            new Subject { SubjectId = 7, SubjectCode = "OSG202", SubjectName = "Operating Systems" },
+            new Subject { SubjectId = 8, SubjectCode = "LAB211", SubjectName = "OOP with Java Lab" }
+        );
+
+        // Seed Semesters
+        modelBuilder.Entity<Semester>().HasData(
+            new Semester { SemesterId = 1, SemesterName = "Spring 2024", StartDate = new DateOnly(2024, 1, 15), EndDate = new DateOnly(2024, 5, 15) },
+            new Semester { SemesterId = 2, SemesterName = "Summer 2024", StartDate = new DateOnly(2024, 5, 20), EndDate = new DateOnly(2024, 8, 20) },
+            new Semester { SemesterId = 3, SemesterName = "Fall 2024", StartDate = new DateOnly(2024, 9, 1), EndDate = new DateOnly(2024, 12, 20) },
+            new Semester { SemesterId = 4, SemesterName = "Spring 2025", StartDate = new DateOnly(2025, 1, 13), EndDate = new DateOnly(2025, 5, 13) }
+        );
+
+        // Seed Schedules for different students and subjects
+        var schedules = new List<Schedule>();
+        var scheduleId = 1;
+
+        // Lịch cho sinh viên 1 (Nguyễn Văn An) - Kỳ Fall 2024
+        var startDate = new DateOnly(2024, 9, 2); // Thứ 2
+        for (int week = 0; week < 15; week++) // 15 tuần học
+        {
+            var currentWeek = startDate.AddDays(week * 7);
+            
+            // PRN231 - Thứ 2, slot 1
+            schedules.Add(new Schedule 
+            { 
+                ScheduleId = scheduleId++, UserId = 1, SubjectId = 1, SlotId = 1, 
+                Date = currentWeek, Room = "DE-C205", IsOnline = false 
+            });
+            
+            // SWP391 - Thứ 3, slot 3
+            schedules.Add(new Schedule 
+            { 
+                ScheduleId = scheduleId++, UserId = 1, SubjectId = 2, SlotId = 3, 
+                Date = currentWeek.AddDays(1), Room = "AL-L301", IsOnline = false 
+            });
+            
+            // PRJ301 - Thứ 4, slot 2
+            schedules.Add(new Schedule 
+            { 
+                ScheduleId = scheduleId++, UserId = 1, SubjectId = 3, SlotId = 2, 
+                Date = currentWeek.AddDays(2), Room = "DE-C301", IsOnline = false 
+            });
+            
+            // MAD101 - Thứ 5, slot 4 (Online)
+            schedules.Add(new Schedule 
+            { 
+                ScheduleId = scheduleId++, UserId = 1, SubjectId = 5, SlotId = 4, 
+                Date = currentWeek.AddDays(3), Room = null, IsOnline = true, 
+                MeetUrl = "https://meet.google.com/abc-defg-hij" 
+            });
+        }
+
+        // Lịch cho sinh viên 2 (Trần Thị Bình) - Kỳ Fall 2024
+        startDate = new DateOnly(2024, 9, 2);
+        for (int week = 0; week < 15; week++)
+        {
+            var currentWeek = startDate.AddDays(week * 7);
+            
+            // DBI202 - Thứ 2, slot 2
+            schedules.Add(new Schedule 
+            { 
+                ScheduleId = scheduleId++, UserId = 2, SubjectId = 4, SlotId = 2, 
+                Date = currentWeek, Room = "NVH-601", IsOnline = false 
+            });
+            
+            // SWE201c - Thứ 3, slot 1
+            schedules.Add(new Schedule 
+            { 
+                ScheduleId = scheduleId++, UserId = 2, SubjectId = 6, SlotId = 1, 
+                Date = currentWeek.AddDays(1), Room = "DE-C203", IsOnline = false 
+            });
+            
+            // OSG202 - Thứ 5, slot 3
+            schedules.Add(new Schedule 
+            { 
+                ScheduleId = scheduleId++, UserId = 2, SubjectId = 7, SlotId = 3, 
+                Date = currentWeek.AddDays(3), Room = "AL-L201", IsOnline = false 
+            });
+            
+            // LAB211 - Thứ 6, slot 2
+            schedules.Add(new Schedule 
+            { 
+                ScheduleId = scheduleId++, UserId = 2, SubjectId = 8, SlotId = 2, 
+                Date = currentWeek.AddDays(4), Room = "DE-C304", IsOnline = false 
+            });
+        }
+
+        modelBuilder.Entity<Schedule>().HasData(schedules.ToArray());
+
+        // Seed Grades
+        modelBuilder.Entity<Grade>().HasData(
+            // Điểm của sinh viên 1 - Kỳ Spring 2024
+            new Grade { GradeId = 1, UserId = 1, SubjectId = 4, SemesterId = 1, AverageScore = 8.5m, Status = "Passed" },
+            new Grade { GradeId = 2, UserId = 1, SubjectId = 6, SemesterId = 1, AverageScore = 7.8m, Status = "Passed" },
+            new Grade { GradeId = 3, UserId = 1, SubjectId = 8, SemesterId = 1, AverageScore = 9.2m, Status = "Passed" },
+            
+            // Điểm của sinh viên 1 - Kỳ Summer 2024
+            new Grade { GradeId = 4, UserId = 1, SubjectId = 3, SemesterId = 2, AverageScore = 7.5m, Status = "Passed" },
+            new Grade { GradeId = 5, UserId = 1, SubjectId = 7, SemesterId = 2, AverageScore = 6.8m, Status = "Passed" },
+            
+            // Điểm đang học kỳ Fall 2024 (chưa có điểm cuối kỳ)
+            new Grade { GradeId = 6, UserId = 1, SubjectId = 1, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+            new Grade { GradeId = 7, UserId = 1, SubjectId = 2, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+            new Grade { GradeId = 8, UserId = 1, SubjectId = 5, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+
+            // Điểm của sinh viên 2 - Kỳ Spring 2024
+            new Grade { GradeId = 9, UserId = 2, SubjectId = 1, SemesterId = 1, AverageScore = 8.0m, Status = "Passed" },
+            new Grade { GradeId = 10, UserId = 2, SubjectId = 3, SemesterId = 1, AverageScore = 7.2m, Status = "Passed" },
+            new Grade { GradeId = 11, UserId = 2, SubjectId = 5, SemesterId = 1, AverageScore = 8.8m, Status = "Passed" },
+            
+            // Điểm của sinh viên 2 - Kỳ Summer 2024  
+            new Grade { GradeId = 12, UserId = 2, SubjectId = 2, SemesterId = 2, AverageScore = 6.5m, Status = "Passed" },
+            
+            // Điểm đang học kỳ Fall 2024
+            new Grade { GradeId = 13, UserId = 2, SubjectId = 4, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+            new Grade { GradeId = 14, UserId = 2, SubjectId = 6, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+            new Grade { GradeId = 15, UserId = 2, SubjectId = 7, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+            new Grade { GradeId = 16, UserId = 2, SubjectId = 8, SemesterId = 3, AverageScore = null, Status = "In Progress" },
+
+            // Điểm của sinh viên 3
+            new Grade { GradeId = 17, UserId = 3, SubjectId = 4, SemesterId = 1, AverageScore = 5.5m, Status = "Passed" },
+            new Grade { GradeId = 18, UserId = 3, SubjectId = 6, SemesterId = 1, AverageScore = 4.8m, Status = "Failed" },
+            new Grade { GradeId = 19, UserId = 3, SubjectId = 8, SemesterId = 2, AverageScore = 7.0m, Status = "Passed" },
+
+            // Điểm của sinh viên 4
+            new Grade { GradeId = 20, UserId = 4, SubjectId = 1, SemesterId = 1, AverageScore = 9.0m, Status = "Passed" },
+            new Grade { GradeId = 21, UserId = 4, SubjectId = 3, SemesterId = 1, AverageScore = 8.5m, Status = "Passed" },
+            new Grade { GradeId = 22, UserId = 4, SubjectId = 5, SemesterId = 2, AverageScore = 9.5m, Status = "Passed" }
+        );
+
+        // Seed News
+        modelBuilder.Entity<News>().HasData(
+            new News 
+            { 
+                NewsId = 1, 
+                Title = "Thông báo lịch thi cuối kỳ Fall 2024",
+                Content = "Kính gửi các sinh viên, trường thông báo lịch thi cuối kỳ Fall 2024 sẽ diễn ra từ ngày 15/12/2024 đến 25/12/2024. Các em vui lòng theo dõi lịch thi chi tiết trên hệ thống.",
+                PublishDate = new DateTime(2024, 11, 1, 9, 0, 0)
+            },
+            new News 
+            { 
+                NewsId = 2, 
+                Title = "Học bổng xuất sắc kỳ Spring 2024",
+                Content = "Trường FPT University thông báo danh sách sinh viên đạt học bổng xuất sắc kỳ Spring 2024. Xin chúc mừng các em đã đạt được thành tích cao trong học tập.",
+                PublishDate = new DateTime(2024, 10, 15, 14, 30, 0)
+            },
+            new News 
+            { 
+                NewsId = 3, 
+                Title = "Hướng dẫn đăng ký môn học kỳ Spring 2025",
+                Content = "Kính gửi các sinh viên, thời gian đăng ký môn học cho kỳ Spring 2025 sẽ bắt đầu từ ngày 1/12/2024. Các em vui lòng chuẩn bị kế hoạch học tập và đăng ký đúng thời hạn.",
+                PublishDate = new DateTime(2024, 11, 20, 10, 0, 0)
+            },
+            new News 
+            { 
+                NewsId = 4, 
+                Title = "Lịch nghỉ Tết Nguyên Đán 2025",
+                Content = "Trường FPT University thông báo lịch nghỉ Tết Nguyên Đán 2025 từ ngày 26/1/2025 đến hết ngày 2/2/2025. Sinh viên sẽ trở lại học tập từ thứ 2, ngày 3/2/2025.",
+                PublishDate = new DateTime(2024, 12, 1, 8, 0, 0)
+            },
+            new News 
+            { 
+                NewsId = 5, 
+                Title = "Cuộc thi lập trình FPT Coding Contest 2024",
+                Content = "Trường tổ chức cuộc thi lập trình FPT Coding Contest 2024 dành cho sinh viên các ngành CNTT. Thời gian đăng ký đến hết ngày 20/12/2024. Giải thưởng hấp dẫn đang chờ đón các bạn!",
+                PublishDate = new DateTime(2024, 11, 25, 16, 45, 0)
+            }
+        );
+    }
+}
