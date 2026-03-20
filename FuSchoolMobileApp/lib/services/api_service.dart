@@ -17,12 +17,39 @@ class ApiService {
   static const String baseUrl = kIsWeb 
       ? "http://localhost:5182/api" 
       : "http://10.0.2.2:5182/api";
+  static const String _tokenKey = "auth_token";
   
   final LocalStorageService _storage = LocalStorageService();
   final ConnectivityService _connectivity = ConnectivityService();
 
   ApiService() {
     _storage.init();
+  }
+
+  Future<void> saveAuthToken(String token) async {
+    await _storage.save(_tokenKey, token);
+  }
+
+  String? getAuthToken() {
+    return _storage.get<String>(_tokenKey, null);
+  }
+
+  Future<void> clearAuthToken() async {
+    await _storage.delete(_tokenKey);
+  }
+
+  Future<Map<String, String>> _buildHeaders({bool withJsonContentType = false}) async {
+    final headers = <String, String>{};
+    if (withJsonContentType) {
+      headers["Content-Type"] = "application/json";
+    }
+
+    final token = getAuthToken();
+    if (token != null && token.isNotEmpty) {
+      headers["Authorization"] = "Bearer $token";
+    }
+
+    return headers;
   }
 
   // Helper method to get data with cache support
@@ -36,7 +63,7 @@ class ApiService {
     if (isOnline) {
       try {
         final response = await http
-            .get(Uri.parse(url))
+            .get(Uri.parse(url), headers: await _buildHeaders())
             .timeout(const Duration(seconds: 10));
         
         if (response.statusCode == 200) {
@@ -71,7 +98,7 @@ class ApiService {
     if (isOnline) {
       try {
         final response = await http
-            .get(Uri.parse(url))
+            .get(Uri.parse(url), headers: await _buildHeaders())
             .timeout(const Duration(seconds: 10));
 
         if (response.statusCode == 200) {
@@ -110,7 +137,12 @@ class ApiService {
       ).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
-        return jsonDecode(response.body);
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final token = data['token'] ?? data['Token'];
+        if (data['success'] == true && token is String && token.isNotEmpty) {
+          await saveAuthToken(token);
+        }
+        return data;
       } else {
         return {"success": false, "message": "Lỗi Server (${response.statusCode})"};
       }
@@ -198,7 +230,7 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse("$baseUrl/tuition/$paymentId/pay"),
-        headers: {"Content-Type": "application/json"},
+        headers: await _buildHeaders(withJsonContentType: true),
         body: jsonEncode({"amount": amount, "paymentMethod": method}),
       ).timeout(const Duration(seconds: 10));
       if (response.statusCode == 200) {
@@ -227,7 +259,10 @@ class ApiService {
       if (isOnline) {
         try {
           final r = await http
-              .get(Uri.parse("$baseUrl/attendance/schedule/$scheduleId/students"))
+              .get(
+                Uri.parse("$baseUrl/attendance/schedule/$scheduleId/students"),
+                headers: await _buildHeaders(),
+              )
               .timeout(const Duration(seconds: 10));
           if (r.statusCode == 200) {
             final data = jsonDecode(r.body);
@@ -255,7 +290,7 @@ class ApiService {
     try {
       final r = await http.post(
         Uri.parse("$baseUrl/attendance/schedule/$scheduleId/bulk-mark"),
-        headers: {"Content-Type": "application/json"},
+        headers: await _buildHeaders(withJsonContentType: true),
         body: jsonEncode(items),
       ).timeout(const Duration(seconds: 10));
       return r.statusCode == 200;
@@ -283,7 +318,7 @@ class ApiService {
               if (classId != null) 'classId': classId.toString(),
             },
           );
-          final r = await http.get(uri).timeout(const Duration(seconds: 10));
+          final r = await http.get(uri, headers: await _buildHeaders()).timeout(const Duration(seconds: 10));
           if (r.statusCode == 200) {
             final data = jsonDecode(r.body);
             await _storage.save(cacheKey, data);
@@ -317,7 +352,7 @@ class ApiService {
     try {
       final r = await http.put(
         Uri.parse("$baseUrl/grade/$gradeId"),
-        headers: {"Content-Type": "application/json"},
+        headers: await _buildHeaders(withJsonContentType: true),
         body: jsonEncode({"averageScore": score}),
       ).timeout(const Duration(seconds: 10));
       return r.statusCode == 200;
@@ -328,7 +363,7 @@ class ApiService {
     try {
       final r = await http.post(
         Uri.parse("$baseUrl/grade"),
-        headers: {"Content-Type": "application/json"},
+        headers: await _buildHeaders(withJsonContentType: true),
         body: jsonEncode({"userId": userId, "subjectId": subjectId, "semesterId": semesterId, "averageScore": score}),
       ).timeout(const Duration(seconds: 10));
       return r.statusCode == 200;
@@ -344,7 +379,7 @@ class ApiService {
     try {
       final r = await http.post(
         Uri.parse("$baseUrl/grade/bulk-upsert"),
-        headers: {"Content-Type": "application/json"},
+        headers: await _buildHeaders(withJsonContentType: true),
         body: jsonEncode({
           'classId': classId,
           'subjectId': subjectId,
@@ -379,7 +414,10 @@ class ApiService {
   // ===== TEACHER - Assignment =====
   Future<List<AssignmentModel>> getAssignmentsByTeacher(int teacherId) async {
     try {
-      final response = await http.get(Uri.parse("$baseUrl/assignment/teacher/$teacherId"));
+      final response = await http.get(
+        Uri.parse("$baseUrl/assignment/teacher/$teacherId"),
+        headers: await _buildHeaders(),
+      );
       if (response.statusCode == 200) {
         List data = jsonDecode(response.body);
         return data.map((item) => AssignmentModel.fromJson(item)).toList();
@@ -392,7 +430,7 @@ class ApiService {
     try {
       final r = await http.post(
         Uri.parse("$baseUrl/assignment"),
-        headers: {"Content-Type": "application/json"},
+        headers: await _buildHeaders(withJsonContentType: true),
         body: jsonEncode({
           "title": title, "description": description,
           "subjectId": subjectId, "classId": classId, "teacherId": teacherId,
@@ -405,7 +443,9 @@ class ApiService {
 
   Future<bool> deleteAssignment(int id) async {
     try {
-      final r = await http.delete(Uri.parse("$baseUrl/assignment/$id")).timeout(const Duration(seconds: 10));
+      final r = await http
+          .delete(Uri.parse("$baseUrl/assignment/$id"), headers: await _buildHeaders())
+          .timeout(const Duration(seconds: 10));
       return r.statusCode == 200;
     } catch (e) { return false; }
   }
@@ -441,7 +481,7 @@ class ApiService {
             },
           );
 
-          final r = await http.get(uri).timeout(const Duration(seconds: 10));
+          final r = await http.get(uri, headers: await _buildHeaders()).timeout(const Duration(seconds: 10));
           if (r.statusCode == 200) {
             final List data = jsonDecode(r.body);
             final result =
@@ -494,7 +534,10 @@ class ApiService {
 
   Future<int> getUnreadCount(int userId) async {
     try {
-      final response = await http.get(Uri.parse("$baseUrl/notification/unread-count/$userId"));
+      final response = await http.get(
+        Uri.parse("$baseUrl/notification/unread-count/$userId"),
+        headers: await _buildHeaders(),
+      );
       if (response.statusCode == 200) {
         return jsonDecode(response.body) as int;
       }
@@ -513,7 +556,10 @@ class ApiService {
 
   Future<bool> markNotificationRead(int notificationId) async {
     try {
-      final response = await http.put(Uri.parse("$baseUrl/notification/$notificationId/read"));
+      final response = await http.put(
+        Uri.parse("$baseUrl/notification/$notificationId/read"),
+        headers: await _buildHeaders(),
+      );
       return response.statusCode == 200;
     } catch (e) {
       debugPrint("Error markNotificationRead: $e");
@@ -523,7 +569,10 @@ class ApiService {
 
   Future<bool> markAllNotificationsRead(int userId) async {
     try {
-      final response = await http.put(Uri.parse("$baseUrl/notification/user/$userId/read-all"));
+      final response = await http.put(
+        Uri.parse("$baseUrl/notification/user/$userId/read-all"),
+        headers: await _buildHeaders(),
+      );
       return response.statusCode == 200;
     } catch (e) {
       debugPrint("Error markAllNotificationsRead: $e");
@@ -535,7 +584,7 @@ class ApiService {
     try {
       final response = await http.post(
         Uri.parse("$baseUrl/notification/send"),
-        headers: {"Content-Type": "application/json"},
+        headers: await _buildHeaders(withJsonContentType: true),
         body: jsonEncode(payload),
       );
 
@@ -565,7 +614,10 @@ class ApiService {
   // ===== EXAM SCHEDULE =====
   Future<List<ExamScheduleModel>> getExamSchedulesForStudent(int userId) async {
     try {
-      final response = await http.get(Uri.parse("$baseUrl/examschedule/student/$userId"));
+      final response = await http.get(
+        Uri.parse("$baseUrl/examschedule/student/$userId"),
+        headers: await _buildHeaders(),
+      );
       if (response.statusCode == 200) {
         List data = jsonDecode(response.body);
         return data.map((item) => ExamScheduleModel.fromJson(item)).toList();
