@@ -16,14 +16,24 @@ namespace Fu_School.Controllers
             _context = context;
         }
 
+        private async Task<int?> GetUserClassId(int userId)
+        {
+            var classStudent = await _context.ClassStudents
+                .FirstOrDefaultAsync(cs => cs.UserId == userId);
+            return classStudent?.ClassId;
+        }
+
         [HttpGet("user/{userId}/today")]
         public async Task<ActionResult<IEnumerable<ScheduleDto>>> GetTodaySchedule(int userId)
         {
             try
             {
+                var classId = await GetUserClassId(userId);
+                if (classId == null) return Ok(new List<ScheduleDto>());
+
                 var today = DateOnly.FromDateTime(DateTime.Now);
                 var schedules = await _context.Schedules
-                    .Where(s => s.UserId == userId && s.Date == today)
+                    .Where(s => s.ClassId == classId && s.Date == today)
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
                     .Include(s => s.Class)
@@ -65,12 +75,15 @@ namespace Fu_School.Controllers
         {
             try
             {
+                var classId = await GetUserClassId(userId);
+                if (classId == null) return Ok(new List<ScheduleDto>());
+
                 var today = DateOnly.FromDateTime(DateTime.Now);
                 var startOfWeek = today.AddDays(-(int)today.DayOfWeek);
                 var endOfWeek = startOfWeek.AddDays(6);
 
                 var schedules = await _context.Schedules
-                    .Where(s => s.UserId == userId && s.Date >= startOfWeek && s.Date <= endOfWeek)
+                    .Where(s => s.ClassId == classId && s.Date >= startOfWeek && s.Date <= endOfWeek)
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
                     .Include(s => s.Class)
@@ -118,8 +131,11 @@ namespace Fu_School.Controllers
                     return BadRequest("Định dạng ngày không hợp lệ. Sử dụng định dạng: YYYY-MM-DD");
                 }
 
+                var classId = await GetUserClassId(userId);
+                if (classId == null) return Ok(new List<ScheduleDto>());
+
                 var schedules = await _context.Schedules
-                    .Where(s => s.UserId == userId && s.Date == parsedDate)
+                    .Where(s => s.ClassId == classId && s.Date == parsedDate)
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
                     .Include(s => s.Class)
@@ -170,7 +186,6 @@ namespace Fu_School.Controllers
                     .Where(s => s.TeacherId == teacherId && s.Date >= startOfWeek && s.Date <= endOfWeek)
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
-                    .Include(s => s.User)
                     .Include(s => s.Class)
                     .OrderBy(s => s.Date)
                     .ThenBy(s => s.Slot!.StartTime)
@@ -193,7 +208,6 @@ namespace Fu_School.Controllers
                             StartTime = s.Slot.StartTime,
                             EndTime = s.Slot.EndTime
                         },
-                        StudentName = s.User != null ? s.User.FullName : null,
                         ClassId = s.ClassId,
                         ClassName = s.Class != null ? s.Class.ClassName : null
                     })
@@ -217,7 +231,6 @@ namespace Fu_School.Controllers
                     .Where(s => s.TeacherId == teacherId && s.Date == today)
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
-                    .Include(s => s.User)
                     .Include(s => s.Class)
                     .OrderBy(s => s.Slot!.StartTime)
                     .Select(s => new ScheduleDto
@@ -239,7 +252,6 @@ namespace Fu_School.Controllers
                             StartTime = s.Slot.StartTime,
                             EndTime = s.Slot.EndTime
                         },
-                        StudentName = s.User != null ? s.User.FullName : null,
                         ClassId = s.ClassId,
                         ClassName = s.Class != null ? s.Class.ClassName : null
                     })
@@ -267,7 +279,6 @@ namespace Fu_School.Controllers
                     .Where(s => s.TeacherId == teacherId && s.Date == parsedDate)
                     .Include(s => s.Subject)
                     .Include(s => s.Slot)
-                    .Include(s => s.User)
                     .Include(s => s.Class)
                     .OrderBy(s => s.Slot!.StartTime)
                     .Select(s => new ScheduleDto
@@ -289,7 +300,6 @@ namespace Fu_School.Controllers
                             StartTime = s.Slot.StartTime,
                             EndTime = s.Slot.EndTime
                         },
-                        StudentName = s.User != null ? s.User.FullName : null,
                         ClassId = s.ClassId,
                         ClassName = s.Class != null ? s.Class.ClassName : null
                     })

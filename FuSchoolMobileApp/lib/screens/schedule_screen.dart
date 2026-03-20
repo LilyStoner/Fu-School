@@ -216,12 +216,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                       const Icon(Icons.access_time, size: 14, color: Colors.grey),
                       const SizedBox(width: 4),
                       Text("Tiết: ${schedule.slot.slotId}", style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                      if (widget.isTeacher && schedule.studentName != null) ...[
-                        const SizedBox(width: 16),
-                        const Icon(Icons.person, size: 14, color: Colors.orange),
-                        const SizedBox(width: 4),
-                        Expanded(child: Text("HS: ${schedule.studentName}", style: const TextStyle(fontSize: 12, color: Colors.orange, overflow: TextOverflow.ellipsis))),
-                      ],
                     ],
                   ),
                 ],

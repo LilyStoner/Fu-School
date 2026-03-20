@@ -69,6 +69,52 @@ namespace Fu_School.Controllers
 
         // ===== TEACHER ENDPOINTS =====
 
+        // GET: api/grade/teacher/{teacherId}/classes
+        [HttpGet("teacher/{teacherId}/classes")]
+        public async Task<IActionResult> GetTeacherClasses(int teacherId)
+        {
+            var classes = await _context.Schedules
+                .Where(s => s.TeacherId == teacherId && s.ClassId != null)
+                .Select(s => s.ClassId!.Value)
+                .Distinct()
+                .Join(
+                    _context.Classes,
+                    classId => classId,
+                    c => c.ClassId,
+                    (classId, c) => new { c.ClassId, c.ClassName, c.GradeLevel }
+                )
+                .OrderBy(c => c.GradeLevel)
+                .ThenBy(c => c.ClassName)
+                .ToListAsync();
+
+            return Ok(classes);
+        }
+
+        // GET: api/grade/teacher/{teacherId}/subjects?classId=1
+        [HttpGet("teacher/{teacherId}/subjects")]
+        public async Task<IActionResult> GetTeacherSubjects(int teacherId, [FromQuery] int? classId)
+        {
+            var schedules = _context.Schedules
+                .Where(s => s.TeacherId == teacherId && s.SubjectId != null);
+
+            if (classId.HasValue)
+                schedules = schedules.Where(s => s.ClassId == classId.Value);
+
+            var subjects = await schedules
+                .Select(s => s.SubjectId!.Value)
+                .Distinct()
+                .Join(
+                    _context.Subjects,
+                    subjectId => subjectId,
+                    sub => sub.SubjectId,
+                    (subjectId, sub) => new { sub.SubjectId, sub.SubjectCode, sub.SubjectName }
+                )
+                .OrderBy(s => s.SubjectName)
+                .ToListAsync();
+
+            return Ok(subjects);
+        }
+
         // GET: api/grade/class/{classId}/subject/{subjectId}/semester/{semesterId}
         [HttpGet("class/{classId}/subject/{subjectId}/semester/{semesterId}")]
         public async Task<IActionResult> GetClassGrades(int classId, int subjectId, int semesterId)
@@ -117,8 +163,94 @@ namespace Fu_School.Controllers
             await _context.SaveChangesAsync();
             return Ok(new { Message = "Nhap diem thanh cong", GradeId = grade.GradeId });
         }
+
+        // POST: api/grade/bulk-upsert
+        [HttpPost("bulk-upsert")]
+        public async Task<IActionResult> BulkUpsertGrades([FromBody] GradeBulkUpsertRequest request)
+        {
+            if (request.Items == null || request.Items.Count == 0)
+                return BadRequest("Danh sach diem trong");
+
+            var classStudentIds = await _context.ClassStudents
+                .Where(cs => cs.ClassId == request.ClassId)
+                .Select(cs => cs.UserId)
+                .ToListAsync();
+
+            if (!classStudentIds.Any())
+                return BadRequest("Khong tim thay hoc sinh trong lop");
+
+            var validItems = request.Items
+                .Where(i => classStudentIds.Contains(i.UserId))
+                .ToList();
+
+            if (!validItems.Any())
+                return BadRequest("Khong co hoc sinh hop le de cap nhat diem");
+
+            var userIds = validItems.Select(i => i.UserId).Distinct().ToList();
+            var existingGrades = await _context.Grades
+                .Where(g => userIds.Contains(g.UserId ?? -1)
+                            && g.SubjectId == request.SubjectId
+                            && g.SemesterId == request.SemesterId)
+                .ToListAsync();
+
+            var created = 0;
+            var updated = 0;
+
+            foreach (var item in validItems)
+            {
+                if (item.AverageScore.HasValue && (item.AverageScore < 0 || item.AverageScore > 10))
+                    return BadRequest($"Diem khong hop le cho userId={item.UserId}");
+
+                var grade = existingGrades.FirstOrDefault(g => g.UserId == item.UserId);
+                if (grade == null)
+                {
+                    grade = new Grade
+                    {
+                        UserId = item.UserId,
+                        SubjectId = request.SubjectId,
+                        SemesterId = request.SemesterId,
+                        AverageScore = item.AverageScore,
+                        Status = item.AverageScore.HasValue
+                            ? (item.AverageScore >= 5.0m ? "Passed" : "Failed")
+                            : "In Progress"
+                    };
+                    _context.Grades.Add(grade);
+                    created++;
+                }
+                else
+                {
+                    grade.AverageScore = item.AverageScore;
+                    grade.Status = item.AverageScore.HasValue
+                        ? (item.AverageScore >= 5.0m ? "Passed" : "Failed")
+                        : "In Progress";
+                    updated++;
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new
+            {
+                Message = "Luu diem hang loat thanh cong",
+                Created = created,
+                Updated = updated,
+                Total = validItems.Count
+            });
+        }
     }
 
     public class GradeUpdateRequest { public decimal? AverageScore { get; set; } }
     public class GradeCreateRequest { public int UserId { get; set; } public int SubjectId { get; set; } public int SemesterId { get; set; } public decimal? AverageScore { get; set; } }
+    public class GradeBulkUpsertRequest
+    {
+        public int ClassId { get; set; }
+        public int SubjectId { get; set; }
+        public int SemesterId { get; set; }
+        public List<GradeBulkItemRequest> Items { get; set; } = new();
+    }
+
+    public class GradeBulkItemRequest
+    {
+        public int UserId { get; set; }
+        public decimal? AverageScore { get; set; }
+    }
 }

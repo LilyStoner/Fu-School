@@ -6,7 +6,6 @@ class ScheduleModel {
   final String? meetUrl;
   final SubjectModel subject;
   final SlotModel slot;
-  final String? studentName;
   final int? classId;
   final String? className;
 
@@ -18,7 +17,6 @@ class ScheduleModel {
     this.meetUrl,
     required this.subject,
     required this.slot,
-    this.studentName,
     this.classId,
     this.className,
   });
@@ -32,7 +30,6 @@ class ScheduleModel {
       meetUrl: json['meetUrl'],
       subject: SubjectModel.fromJson(json['subject']),
       slot: SlotModel.fromJson(json['slot']),
-      studentName: json['studentName'],
       classId: json['classId'],
       className: json['className'],
     );

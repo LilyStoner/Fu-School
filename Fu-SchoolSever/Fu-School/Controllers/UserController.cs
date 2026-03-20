@@ -1,5 +1,7 @@
 ﻿using Fu_School.Models;
 using Fu_School.Models.DTOs;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,13 +9,65 @@ namespace Fu_School.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Authorize]
     public class UserController : ControllerBase
     {
         private readonly FuSchoolContext _context;
+        private readonly IPasswordHasher<User> _passwordHasher;
 
-        public UserController(FuSchoolContext context)
+        public UserController(FuSchoolContext context, IPasswordHasher<User> passwordHasher)
         {
             _context = context;
+            _passwordHasher = passwordHasher;
+        }
+
+        // GET: api/user?role=Student&keyword=an
+        [HttpGet]
+        public async Task<ActionResult<List<UserDto>>> GetUsers([FromQuery] string? role, [FromQuery] string? keyword)
+        {
+            try
+            {
+                var query = _context.Users
+                    .Include(u => u.UserRoles)
+                        .ThenInclude(ur => ur.Role)
+                    .AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(role))
+                {
+                    var normalizedRole = role.Trim().ToLower();
+                    query = query.Where(u => u.UserRoles.Any(ur => ur.Role.RoleName.ToLower() == normalizedRole));
+                }
+
+                if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    var normalizedKeyword = keyword.Trim().ToLower();
+                    query = query.Where(u =>
+                        (u.FullName != null && u.FullName.ToLower().Contains(normalizedKeyword)) ||
+                        u.Phone.ToLower().Contains(normalizedKeyword) ||
+                        (u.Email != null && u.Email.ToLower().Contains(normalizedKeyword))
+                    );
+                }
+
+                var users = await query
+                    .OrderBy(u => u.FullName)
+                    .ThenBy(u => u.UserId)
+                    .Select(u => new UserDto
+                    {
+                        UserId = u.UserId,
+                        Phone = u.Phone,
+                        FullName = u.FullName,
+                        Email = u.Email,
+                        AvatarUrl = u.AvatarUrl,
+                        Roles = u.UserRoles.Select(ur => ur.Role.RoleName).ToList()
+                    })
+                    .ToListAsync();
+
+                return Ok(users);
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Error getting users");
+            }
         }
 
         [HttpGet("{userId}")]
@@ -75,10 +129,11 @@ namespace Fu_School.Controllers
                 var user = await _context.Users.FindAsync(userId);
                 if (user == null) return NotFound("User not found");
 
-                if (user.PasswordHash != request.OldPassword)
+                var verifyResult = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.OldPassword);
+                if (verifyResult == PasswordVerificationResult.Failed)
                     return BadRequest("Old password incorrect");
 
-                user.PasswordHash = request.NewPassword;
+                user.PasswordHash = _passwordHasher.HashPassword(user, request.NewPassword);
                 await _context.SaveChangesAsync();
                 return Ok(new { Message = "Password changed successfully" });
             }

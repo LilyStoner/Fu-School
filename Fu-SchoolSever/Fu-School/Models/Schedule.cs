@@ -7,7 +7,6 @@ public partial class Schedule
 {
     public int ScheduleId { get; set; }
 
-    public int? UserId { get; set; }
     public int? TeacherId { get; set; }
     public int? ClassId { get; set; }
 
@@ -29,7 +28,6 @@ public partial class Schedule
 
     public virtual Subject? Subject { get; set; }
 
-    public virtual User? User { get; set; }
     public virtual User? Teacher { get; set; }
     public virtual Class? Class { get; set; }
 }

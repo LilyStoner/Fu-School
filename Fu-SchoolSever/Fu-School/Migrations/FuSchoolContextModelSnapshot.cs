@@ -351,9 +351,6 @@ namespace Fu_School.Migrations
                     b.Property<int?>("TeacherId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("int");
-
                     b.HasKey("ScheduleId");
 
                     b.HasIndex("ClassId");
@@ -363,8 +360,6 @@ namespace Fu_School.Migrations
                     b.HasIndex("SubjectId");
 
                     b.HasIndex("TeacherId");
-
-                    b.HasIndex("UserId");
 
                     b.ToTable("Schedules");
                 });
@@ -725,11 +720,6 @@ namespace Fu_School.Migrations
                         .HasForeignKey("TeacherId")
                         .OnDelete(DeleteBehavior.NoAction);
 
-                    b.HasOne("Fu_School.Models.User", "User")
-                        .WithMany("Schedules")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade);
-
                     b.Navigation("Class");
 
                     b.Navigation("Slot");
@@ -737,8 +727,6 @@ namespace Fu_School.Migrations
                     b.Navigation("Subject");
 
                     b.Navigation("Teacher");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Fu_School.Models.StudentParent", b =>
@@ -843,8 +831,6 @@ namespace Fu_School.Migrations
                     b.Navigation("Notifications");
 
                     b.Navigation("Parents");
-
-                    b.Navigation("Schedules");
 
                     b.Navigation("Students");
 

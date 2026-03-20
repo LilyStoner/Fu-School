@@ -16,6 +16,158 @@ namespace Fu_School.Controllers
             _context = context;
         }
 
+        // POST: api/notification/send
+        [HttpPost("send")]
+        public async Task<ActionResult<SendNotificationResultDto>> SendNotification([FromBody] SendNotificationRequestDto request)
+        {
+            if (string.IsNullOrWhiteSpace(request.Title))
+                return BadRequest("Title không được để trống");
+
+            if (string.IsNullOrWhiteSpace(request.TargetScope))
+                return BadRequest("TargetScope không được để trống");
+
+            var recipientIds = await ResolveRecipientIdsAsync(request);
+            if (recipientIds.Count == 0)
+                return BadRequest("Không tìm thấy người nhận phù hợp");
+
+            var now = DateTime.Now;
+            var notifications = recipientIds
+                .Select(userId => new Notification
+                {
+                    UserId = userId,
+                    Title = request.Title.Trim(),
+                    Content = request.Content,
+                    Type = string.IsNullOrWhiteSpace(request.Type) ? "Info" : request.Type,
+                    CreatedAt = now,
+                    IsRead = false
+                })
+                .ToList();
+
+            await _context.Notifications.AddRangeAsync(notifications);
+            await _context.SaveChangesAsync();
+
+            return Ok(new SendNotificationResultDto
+            {
+                CreatedCount = notifications.Count,
+                TargetScope = request.TargetScope,
+                RecipientUserIds = recipientIds.OrderBy(x => x).ToList()
+            });
+        }
+
+        private async Task<HashSet<int>> ResolveRecipientIdsAsync(SendNotificationRequestDto request)
+        {
+            var scope = request.TargetScope.Trim().ToLowerInvariant();
+            var recipientIds = new HashSet<int>();
+
+            switch (scope)
+            {
+                case "user":
+                    if (request.UserId == null)
+                        return recipientIds;
+
+                    if (await _context.Users.AnyAsync(u => u.UserId == request.UserId.Value))
+                        recipientIds.Add(request.UserId.Value);
+                    break;
+
+                case "users":
+                    var ids = request.UserIds?.Distinct().ToList() ?? new List<int>();
+                    if (ids.Count == 0)
+                        return recipientIds;
+
+                    var validIds = await _context.Users
+                        .Where(u => ids.Contains(u.UserId))
+                        .Select(u => u.UserId)
+                        .ToListAsync();
+
+                    foreach (var id in validIds)
+                        recipientIds.Add(id);
+                    break;
+
+                case "class":
+                    if (request.ClassId == null)
+                        return recipientIds;
+
+                    var classStudentIds = await _context.ClassStudents
+                        .Where(cs => cs.ClassId == request.ClassId.Value)
+                        .Select(cs => cs.UserId)
+                        .ToListAsync();
+
+                    foreach (var studentId in classStudentIds)
+                        recipientIds.Add(studentId);
+
+                    if (request.IncludeHomeRoomTeacher)
+                    {
+                        var homeRoomTeacherId = await _context.Classes
+                            .Where(c => c.ClassId == request.ClassId.Value)
+                            .Select(c => c.HomeRoomTeacherId)
+                            .FirstOrDefaultAsync();
+
+                        if (homeRoomTeacherId.HasValue)
+                            recipientIds.Add(homeRoomTeacherId.Value);
+                    }
+
+                    if (request.IncludeParents)
+                    {
+                        var parentIds = await _context.StudentParents
+                            .Where(sp => classStudentIds.Contains(sp.StudentId))
+                            .Select(sp => sp.ParentId)
+                            .Distinct()
+                            .ToListAsync();
+
+                        foreach (var parentId in parentIds)
+                            recipientIds.Add(parentId);
+                    }
+                    break;
+
+                case "studentandrelated":
+                    if (request.StudentId == null)
+                        return recipientIds;
+
+                    var studentExists = await _context.Users.AnyAsync(u => u.UserId == request.StudentId.Value);
+                    if (!studentExists)
+                        return recipientIds;
+
+                    recipientIds.Add(request.StudentId.Value);
+
+                    var studentParentIds = await _context.StudentParents
+                        .Where(sp => sp.StudentId == request.StudentId.Value)
+                        .Select(sp => sp.ParentId)
+                        .ToListAsync();
+                    foreach (var parentId in studentParentIds)
+                        recipientIds.Add(parentId);
+
+                    if (request.IncludeHomeRoomTeacher)
+                    {
+                        var classId = await _context.ClassStudents
+                            .Where(cs => cs.UserId == request.StudentId.Value)
+                            .Select(cs => cs.ClassId)
+                            .FirstOrDefaultAsync();
+
+                        if (classId != 0)
+                        {
+                            var homeRoomTeacherId = await _context.Classes
+                                .Where(c => c.ClassId == classId)
+                                .Select(c => c.HomeRoomTeacherId)
+                                .FirstOrDefaultAsync();
+
+                            if (homeRoomTeacherId.HasValue)
+                                recipientIds.Add(homeRoomTeacherId.Value);
+                        }
+                    }
+                    break;
+
+                case "broadcast":
+                    var allUserIds = await _context.Users
+                        .Select(u => u.UserId)
+                        .ToListAsync();
+                    foreach (var userId in allUserIds)
+                        recipientIds.Add(userId);
+                    break;
+            }
+
+            return recipientIds;
+        }
+
         // GET: api/notification/user/{userId}
         [HttpGet("user/{userId}")]
         public async Task<ActionResult<List<NotificationDto>>> GetUserNotifications(int userId, [FromQuery] bool unreadOnly = false)

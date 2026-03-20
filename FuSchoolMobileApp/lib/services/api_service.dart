@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_model.dart';
 import '../models/schedule_model.dart';
 import '../models/news_model.dart';
@@ -11,32 +10,95 @@ import '../models/assignment_model.dart';
 import '../models/exam_schedule_model.dart';
 import '../models/attendance_model.dart';
 import '../models/tuition_model.dart';
+import 'local_storage_service.dart';
+import 'connectivity_service.dart';
 
 class ApiService {
   static const String baseUrl = kIsWeb 
       ? "http://localhost:5182/api" 
       : "http://10.0.2.2:5182/api";
+  
+  final LocalStorageService _storage = LocalStorageService();
+  final ConnectivityService _connectivity = ConnectivityService();
 
-  Future<void> _saveCache(String key, dynamic data) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(key, jsonEncode(data));
-    } catch (e) {
-      debugPrint("Error saving cache: $e");
-    }
+  ApiService() {
+    _storage.init();
   }
 
-  Future<dynamic> _getCache(String key) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final cachedData = prefs.getString(key);
-      if (cachedData != null) {
-        return jsonDecode(cachedData);
+  // Helper method to get data with cache support
+  Future<T?> _getWithCache<T>(
+    String url,
+    String cacheKey,
+    T Function(dynamic)? fromJson,
+  ) async {
+    final isOnline = await _connectivity.isOnline();
+
+    if (isOnline) {
+      try {
+        final response = await http
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 10));
+        
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+          // Cache the successful response
+          await _storage.save(cacheKey, data);
+          return fromJson?.call(data) ?? data as T;
+        }
+      } catch (e) {
+        debugPrint('API Error for $url: $e');
+        // Fall back to cache on error
       }
-    } catch (e) {
-      debugPrint("Error getting cache: $e");
     }
+
+    // Return cached data if offline or API failed
+    if (_storage.exists(cacheKey)) {
+      final cached = _storage.getRaw(cacheKey);
+      return fromJson?.call(cached) ?? cached as T;
+    }
+
     return null;
+  }
+
+  // Helper method for list responses with cache
+  Future<List<T>> _getListWithCache<T>(
+    String url,
+    String cacheKey,
+    T Function(dynamic)? fromJson,
+  ) async {
+    final isOnline = await _connectivity.isOnline();
+
+    if (isOnline) {
+      try {
+        final response = await http
+            .get(Uri.parse(url))
+            .timeout(const Duration(seconds: 10));
+
+        if (response.statusCode == 200) {
+          final List data = jsonDecode(response.body);
+          // Cache the successful response
+          await _storage.save(cacheKey, data);
+          return data
+              .map((item) => fromJson != null ? fromJson(item) : item as T)
+              .toList();
+        }
+      } catch (e) {
+        debugPrint('API Error for $url: $e');
+        // Fall back to cache on error
+      }
+    }
+
+    // Return cached data if offline or API failed
+    if (_storage.exists(cacheKey)) {
+      final cached = _storage.getRaw(cacheKey) as List?;
+      if (cached != null) {
+        return cached
+            .map((item) => fromJson != null ? fromJson(item) : item as T)
+            .toList();
+      }
+    }
+
+    return [];
   }
 
   Future<Map<String, dynamic>> login(String phone, String password) async {
@@ -59,104 +121,77 @@ class ApiService {
 
   // ===== Assignments alias for student =====
   Future<List<AssignmentModel>> getAssignmentsForStudent(int userId) async {
-    try {
-      final response = await http.get(Uri.parse("$baseUrl/assignment/student/$userId"));
-      if (response.statusCode == 200) {
-        List data = jsonDecode(response.body);
-        return data.map((item) => AssignmentModel.fromJson(item)).toList();
-      }
-      return [];
-    } catch (e) {
-      return [];
-    }
+    return _getListWithCache(
+      "$baseUrl/assignment/student/$userId",
+      "assignments_student_$userId",
+      (item) => AssignmentModel.fromJson(item),
+    );
   }
 
   Future<List<ScheduleModel>> getScheduleByWeek(int userId) async {
-    try {
-      final response = await http.get(Uri.parse("$baseUrl/schedule/user/$userId/week"));
-      if (response.statusCode == 200) {
-        List data = jsonDecode(response.body);
-        return data.map((item) => ScheduleModel.fromJson(item)).toList();
-      }
-      return [];
-    } catch (e) { return []; }
+    return _getListWithCache(
+      "$baseUrl/schedule/user/$userId/week",
+      "schedule_week_$userId",
+      (item) => ScheduleModel.fromJson(item),
+    );
   }
 
   Future<List<ScheduleModel>> getTeacherScheduleByWeek(int teacherId) async {
-    try {
-      final response = await http.get(Uri.parse("$baseUrl/schedule/teacher/$teacherId/week"));
-      if (response.statusCode == 200) {
-        List data = jsonDecode(response.body);
-        return data.map((item) => ScheduleModel.fromJson(item)).toList();
-      }
-      return [];
-    } catch (e) { return []; }
+    return _getListWithCache(
+      "$baseUrl/schedule/teacher/$teacherId/week",
+      "schedule_teacher_week_$teacherId",
+      (item) => ScheduleModel.fromJson(item),
+    );
   }
 
   Future<List<ScheduleModel>> getTeacherScheduleByDate(int teacherId, String date) async {
-    try {
-      final response = await http.get(Uri.parse("$baseUrl/schedule/teacher/$teacherId/date/$date"));
-      if (response.statusCode == 200) {
-        List data = jsonDecode(response.body);
-        return data.map((item) => ScheduleModel.fromJson(item)).toList();
-      }
-      return [];
-    } catch (e) { return []; }
+    return _getListWithCache(
+      "$baseUrl/schedule/teacher/$teacherId/date/$date",
+      "schedule_teacher_date_${teacherId}_$date",
+      (item) => ScheduleModel.fromJson(item),
+    );
   }
 
   Future<List<ScheduleModel>> getScheduleByDate(int userId, String date) async {
-    try {
-      final response = await http.get(Uri.parse("$baseUrl/schedule/user/$userId/date/$date"));
-      if (response.statusCode == 200) {
-        List data = jsonDecode(response.body);
-        return data.map((item) => ScheduleModel.fromJson(item)).toList();
-      }
-      return [];
-    } catch (e) { return []; }
+    return _getListWithCache(
+      "$baseUrl/schedule/user/$userId/date/$date",
+      "schedule_date_${userId}_$date",
+      (item) => ScheduleModel.fromJson(item),
+    );
   }
 
   Future<List<GradeModel>> getGrades(int userId) async {
-    try {
-      final response = await http.get(Uri.parse("$baseUrl/grade/user/$userId"));
-      if (response.statusCode == 200) {
-        List data = jsonDecode(response.body);
-        return data.map((item) => GradeModel.fromJson(item)).toList();
-      }
-      return [];
-    } catch (e) { return []; }
+    return _getListWithCache(
+      "$baseUrl/grade/user/$userId",
+      "grades_$userId",
+      (item) => GradeModel.fromJson(item),
+    );
   }
 
   // ===== ATTENDANCE =====
   Future<List<AttendanceModel>> getAttendance(int userId) async {
-    try {
-      final r = await http.get(Uri.parse("$baseUrl/attendance/user/$userId")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) {
-        List data = jsonDecode(r.body);
-        return data.map((e) => AttendanceModel.fromJson(e)).toList();
-      }
-    } catch (e) { debugPrint('getAttendance: $e'); }
-    return [];
+    return _getListWithCache(
+      "$baseUrl/attendance/user/$userId",
+      "attendance_$userId",
+      (item) => AttendanceModel.fromJson(item),
+    );
   }
 
   Future<AttendanceSummaryModel?> getAttendanceSummary(int userId) async {
-    try {
-      final r = await http.get(Uri.parse("$baseUrl/attendance/user/$userId/summary")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) {
-        return AttendanceSummaryModel.fromJson(jsonDecode(r.body));
-      }
-    } catch (e) { debugPrint('getAttendanceSummary: $e'); }
-    return null;
+    return _getWithCache(
+      "$baseUrl/attendance/user/$userId/summary",
+      "attendance_summary_$userId",
+      (data) => AttendanceSummaryModel.fromJson(data),
+    );
   }
 
   // ===== TUITION =====
   Future<TuitionSummaryModel?> getTuitionSummary(int userId) async {
-    try {
-      final r = await http.get(Uri.parse("$baseUrl/tuition/user/$userId")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) {
-        return TuitionSummaryModel.fromJson(jsonDecode(r.body));
-      }
-    } catch (e) { debugPrint('getTuitionSummary: $e'); }
-    return null;
+    return _getWithCache(
+      "$baseUrl/tuition/user/$userId",
+      "tuition_summary_$userId",
+      (data) => TuitionSummaryModel.fromJson(data),
+    );
   }
 
   Future<Map<String, dynamic>> payTuition(int paymentId, double amount, String method) async {
@@ -177,22 +212,43 @@ class ApiService {
 
   // ===== TEACHER - Attendance =====
   Future<List<dynamic>> getTeacherSchedules(int teacherId) async {
-    try {
-      final r = await http.get(Uri.parse("$baseUrl/attendance/teacher/$teacherId/schedules")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) return jsonDecode(r.body);
-    } catch (e) { debugPrint('getTeacherSchedules: $e'); }
-    return [];
+    return _getListWithCache(
+      "$baseUrl/attendance/teacher/$teacherId/schedules",
+      "teacher_schedules_$teacherId",
+      null,
+    );
   }
 
   Future<List<dynamic>> getStudentsForSchedule(int scheduleId) async {
     try {
-      final r = await http.get(Uri.parse("$baseUrl/attendance/schedule/$scheduleId/students")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) {
-        final data = jsonDecode(r.body);
-        return data['students'] ?? data;
+      final isOnline = await _connectivity.isOnline();
+      final cacheKey = "students_schedule_$scheduleId";
+
+      if (isOnline) {
+        try {
+          final r = await http
+              .get(Uri.parse("$baseUrl/attendance/schedule/$scheduleId/students"))
+              .timeout(const Duration(seconds: 10));
+          if (r.statusCode == 200) {
+            final data = jsonDecode(r.body);
+            final students = data['students'] ?? data;
+            await _storage.save(cacheKey, students);
+            return students;
+          }
+        } catch (e) {
+          debugPrint('getStudentsForSchedule: $e');
+        }
       }
-    } catch (e) { debugPrint('getStudentsForSchedule: $e'); }
-    return [];
+
+      if (_storage.exists(cacheKey)) {
+        return _storage.getRaw(cacheKey) ?? [];
+      }
+
+      return [];
+    } catch (e) {
+      debugPrint('getStudentsForSchedule: $e');
+      return [];
+    }
   }
 
   Future<bool> bulkMarkAttendance(int scheduleId, List<Map<String, dynamic>> items) async {
@@ -207,12 +263,54 @@ class ApiService {
   }
 
   // ===== TEACHER - Grades =====
-  Future<List<dynamic>> getClassGrades(int classId, int subjectId, int semesterId) async {
+  Future<List<dynamic>> getTeacherClassesForGrades(int teacherId) async {
+    return _getListWithCache(
+      "$baseUrl/grade/teacher/$teacherId/classes",
+      "teacher_classes_grades_$teacherId",
+      null,
+    );
+  }
+
+  Future<List<dynamic>> getTeacherSubjectsForGrades(int teacherId, {int? classId}) async {
     try {
-      final r = await http.get(Uri.parse("$baseUrl/grade/class/$classId/subject/$subjectId/semester/$semesterId")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) return jsonDecode(r.body);
-    } catch (e) { debugPrint('getClassGrades: $e'); }
-    return [];
+      final isOnline = await _connectivity.isOnline();
+      final cacheKey = "teacher_subjects_grades_${teacherId}_$classId";
+
+      if (isOnline) {
+        try {
+          final uri = Uri.parse("$baseUrl/grade/teacher/$teacherId/subjects").replace(
+            queryParameters: {
+              if (classId != null) 'classId': classId.toString(),
+            },
+          );
+          final r = await http.get(uri).timeout(const Duration(seconds: 10));
+          if (r.statusCode == 200) {
+            final data = jsonDecode(r.body);
+            await _storage.save(cacheKey, data);
+            return data;
+          }
+        } catch (e) {
+          debugPrint('getTeacherSubjectsForGrades: $e');
+        }
+      }
+
+      if (_storage.exists(cacheKey)) {
+        return _storage.getRaw(cacheKey) ?? [];
+      }
+
+      return [];
+    } catch (e) {
+      debugPrint('getTeacherSubjectsForGrades: $e');
+      return [];
+    }
+  }
+
+  Future<List<dynamic>> getClassGrades(int classId, int subjectId, int semesterId) async {
+    return _getListWithCache(
+      "$baseUrl/grade/class/$classId/subject/$subjectId/semester/$semesterId",
+      "class_grades_${classId}_${subjectId}_$semesterId",
+      null,
+    );
   }
 
   Future<bool> updateGrade(int gradeId, double? score) async {
@@ -235,6 +333,47 @@ class ApiService {
       ).timeout(const Duration(seconds: 10));
       return r.statusCode == 200;
     } catch (e) { return false; }
+  }
+
+  Future<Map<String, dynamic>> bulkUpsertGrades({
+    required int classId,
+    required int subjectId,
+    required int semesterId,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    try {
+      final r = await http.post(
+        Uri.parse("$baseUrl/grade/bulk-upsert"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode({
+          'classId': classId,
+          'subjectId': subjectId,
+          'semesterId': semesterId,
+          'items': items,
+        }),
+      ).timeout(const Duration(seconds: 15));
+
+      if (r.statusCode == 200) {
+        final data = jsonDecode(r.body) as Map<String, dynamic>;
+        return {
+          'success': true,
+          'created': data['created'] ?? 0,
+          'updated': data['updated'] ?? 0,
+          'total': data['total'] ?? items.length,
+        };
+      }
+
+      return {
+        'success': false,
+        'message': 'Không thể lưu hàng loạt (${r.statusCode})',
+      };
+    } catch (e) {
+      debugPrint('bulkUpsertGrades: $e');
+      return {
+        'success': false,
+        'message': 'Lỗi kết nối khi lưu điểm hàng loạt',
+      };
+    }
   }
 
   // ===== TEACHER - Assignment =====
@@ -273,46 +412,84 @@ class ApiService {
 
   // ===== Shared - Class & Subjects =====
   Future<List<dynamic>> getClasses() async {
-    try {
-      final r = await http.get(Uri.parse("$baseUrl/class")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) return jsonDecode(r.body);
-    } catch (e) { debugPrint('getClasses: $e'); }
-    return [];
+    return _getListWithCache(
+      "$baseUrl/class",
+      "classes",
+      null,
+    );
   }
 
   Future<List<dynamic>> getClassStudents(int classId) async {
+    return _getListWithCache(
+      "$baseUrl/class/$classId/students",
+      "class_students_$classId",
+      null,
+    );
+  }
+
+  Future<List<UserModel>> getUsers({String? role, String? keyword}) async {
     try {
-      final r = await http.get(Uri.parse("$baseUrl/class/$classId/students")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) return jsonDecode(r.body);
-    } catch (e) { debugPrint('getClassStudents: $e'); }
-    return [];
+      final isOnline = await _connectivity.isOnline();
+      final cacheKey = "users_${role}_$keyword";
+
+      if (isOnline) {
+        try {
+          final uri = Uri.parse("$baseUrl/user").replace(
+            queryParameters: {
+              if (role != null && role.isNotEmpty) 'role': role,
+              if (keyword != null && keyword.isNotEmpty) 'keyword': keyword,
+            },
+          );
+
+          final r = await http.get(uri).timeout(const Duration(seconds: 10));
+          if (r.statusCode == 200) {
+            final List data = jsonDecode(r.body);
+            final result =
+                data.map((e) => UserModel.fromJson(e)).toList();
+            await _storage.save(cacheKey, data);
+            return result;
+          }
+        } catch (e) {
+          debugPrint('getUsers: $e');
+        }
+      }
+
+      if (_storage.exists(cacheKey)) {
+        final cached = _storage.getRaw(cacheKey) as List?;
+        if (cached != null) {
+          return cached.map((e) => UserModel.fromJson(e)).toList();
+        }
+      }
+
+      return [];
+    } catch (e) {
+      debugPrint('getUsers: $e');
+      return [];
+    }
   }
 
   Future<List<dynamic>> getSemesters() async {
-    try {
-      final r = await http.get(Uri.parse("$baseUrl/grade/semesters")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) return jsonDecode(r.body);
-    } catch (e) { debugPrint('getSemesters: $e'); }
-    return [];
+    return _getListWithCache(
+      "$baseUrl/grade/semesters",
+      "semesters",
+      null,
+    );
   }
 
   Future<List<dynamic>> getSubjects() async {
-    try {
-      final r = await http.get(Uri.parse("$baseUrl/subject")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) return jsonDecode(r.body);
-    } catch (e) { debugPrint('getSubjects: $e'); }
-    return [];
+    return _getListWithCache(
+      "$baseUrl/subject",
+      "subjects",
+      null,
+    );
   }
 
   Future<List<NewsModel>> getLatestNews(int count) async {
-    try {
-      final response = await http.get(Uri.parse("$baseUrl/news/latest/$count"));
-      if (response.statusCode == 200) {
-        List data = jsonDecode(response.body);
-        return data.map((item) => NewsModel.fromJson(item)).toList();
-      }
-      return [];
-    } catch (e) { return []; }
+    return _getListWithCache(
+      "$baseUrl/news/latest/$count",
+      "latest_news_$count",
+      (item) => NewsModel.fromJson(item),
+    );
   }
 
   Future<int> getUnreadCount(int userId) async {
@@ -326,18 +503,12 @@ class ApiService {
   }
 
   // ===== NOTIFICATIONS =====
-  Future<List<NotificationModel>> getNotifications(int userId) async {
-    try {
-      final response = await http.get(Uri.parse("$baseUrl/notification/user/$userId"));
-      if (response.statusCode == 200) {
-        List data = jsonDecode(response.body);
-        return data.map((item) => NotificationModel.fromJson(item)).toList();
-      }
-      return [];
-    } catch (e) {
-      debugPrint("Error getNotifications: $e");
-      return [];
-    }
+  Future<List<NotificationModel>> getNotifications(int userId, {bool unreadOnly = false}) async {
+    return _getListWithCache(
+      "$baseUrl/notification/user/$userId?unreadOnly=$unreadOnly",
+      "notifications_${userId}_$unreadOnly",
+      (item) => NotificationModel.fromJson(item),
+    );
   }
 
   Future<bool> markNotificationRead(int notificationId) async {
@@ -360,6 +531,37 @@ class ApiService {
     }
   }
 
+  Future<Map<String, dynamic>> sendNotification(Map<String, dynamic> payload) async {
+    try {
+      final response = await http.post(
+        Uri.parse("$baseUrl/notification/send"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(payload),
+      );
+
+      if (response.statusCode == 200) {
+        final body = jsonDecode(response.body) as Map<String, dynamic>;
+        return {
+          'success': true,
+          'createdCount': body['createdCount'] ?? 0,
+          'targetScope': body['targetScope'],
+          'recipientUserIds': body['recipientUserIds'] ?? [],
+        };
+      }
+
+      return {
+        'success': false,
+        'message': 'Không thể gửi thông báo (${response.statusCode})',
+      };
+    } catch (e) {
+      debugPrint("Error sendNotification: $e");
+      return {
+        'success': false,
+        'message': 'Lỗi kết nối khi gửi thông báo',
+      };
+    }
+  }
+
   // ===== EXAM SCHEDULE =====
   Future<List<ExamScheduleModel>> getExamSchedulesForStudent(int userId) async {
     try {
@@ -377,22 +579,19 @@ class ApiService {
 
   // ===== PARENT NEW =====
   Future<List<UserModel>> getParentChildren(int parentId) async {
-    try {
-      final r = await http.get(Uri.parse("$baseUrl/parent/$parentId/children")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) {
-        List data = jsonDecode(r.body);
-        return data.map((e) => UserModel.fromJson(e)).toList();
-      }
-    } catch (e) { debugPrint('getParentChildren: $e'); }
-    return [];
+    return _getListWithCache(
+      "$baseUrl/parent/$parentId/children",
+      "parent_children_$parentId",
+      (e) => UserModel.fromJson(e),
+    );
   }
 
   Future<Map<String, dynamic>?> getChildSummaryForParent(int parentId, int studentId) async {
-    try {
-      final r = await http.get(Uri.parse("$baseUrl/parent/$parentId/child/$studentId/summary")).timeout(const Duration(seconds: 10));
-      if (r.statusCode == 200) return jsonDecode(r.body);
-    } catch (e) { debugPrint('getChildSummaryForParent: $e'); }
-    return null;
+    return _getWithCache(
+      "$baseUrl/parent/$parentId/child/$studentId/summary",
+      "child_summary_${parentId}_$studentId",
+      null,
+    );
   }
 }
 

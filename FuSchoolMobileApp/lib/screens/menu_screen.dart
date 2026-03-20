@@ -12,6 +12,7 @@ import 'attendance_screen.dart';
 import 'tuition_screen.dart';
 import 'teacher_attendance_screen.dart';
 import 'teacher_grade_screen.dart';
+import 'teacher_class_grade_screen.dart';
 import 'teacher_class_screen.dart';
 import 'create_assignment_screen.dart';
 import 'login.dart';
@@ -98,15 +99,20 @@ class _MenuScreenState extends State<MenuScreen> {
   List<_MenuItem> get _menuItems {
     final u = widget.user;
     final items = <_MenuItem>[];
+    final isTeacherOnly = u.isTeacher && !u.isStudent;
 
     // Determine target user for data screens
     UserModel targetUser = (u.isParent && _selectedChild != null) ? _selectedChild! : u;
 
     items.add(_MenuItem(Icons.calendar_today, 'Thời khoá biểu', const Color(0xFF1565C0),
-        screen: ScheduleScreen(userId: targetUser.userId, isTeacher: u.isTeacher && !u.isStudent)));
+        screen: ScheduleScreen(userId: targetUser.userId, isTeacher: isTeacherOnly)));
     
-    items.add(_MenuItem(Icons.school, 'Điểm số', const Color(0xFF2E7D32),
-        screen: GradeScreen(userId: targetUser.userId)));
+    items.add(_MenuItem(
+      Icons.school,
+      isTeacherOnly ? 'Điểm lớp' : 'Điểm số',
+      const Color(0xFF2E7D32),
+      screen: isTeacherOnly ? TeacherClassGradeScreen(user: u) : GradeScreen(userId: targetUser.userId),
+    ));
 
     if (u.isStudent || u.isParent) {
       items.add(_MenuItem(Icons.quiz, 'Lịch thi', const Color(0xFFC62828),
@@ -119,7 +125,7 @@ class _MenuScreenState extends State<MenuScreen> {
           screen: TuitionScreen(user: targetUser)));
     }
 
-    if (u.isTeacher && !u.isStudent) {
+    if (isTeacherOnly) {
       items.add(_MenuItem(Icons.fact_check, 'Điểm danh CV', const Color(0xFF00695C),
           screen: TeacherAttendanceScreen(user: u)));
       items.add(_MenuItem(Icons.grade, 'Nhập điểm', const Color(0xFF1565C0),
@@ -326,7 +332,7 @@ class _MenuScreenState extends State<MenuScreen> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 8, offset: const Offset(0, 2))],
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 8, offset: const Offset(0, 2))],
         ),
         child: Stack(
           alignment: Alignment.center,
@@ -337,7 +343,7 @@ class _MenuScreenState extends State<MenuScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: item.color.withOpacity(0.12),
+                    color: item.color.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(item.icon, size: 28, color: item.color),
@@ -376,7 +382,7 @@ class _MenuScreenState extends State<MenuScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 4, offset: const Offset(0, 2))],
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 4, offset: const Offset(0, 2))],
       ),
       child: ListTile(
         leading: const CircleAvatar(

@@ -1,0 +1,17 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Controllers\NewsController.cs(36,30): warning CS0168: The variable 'ex' is declared but never used [d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Fu-School.csproj]
+d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Controllers\NewsController.cs(65,30): warning CS0168: The variable 'ex' is declared but never used [d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Fu-School.csproj]
+d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Controllers\NewsController.cs(90,30): warning CS0168: The variable 'ex' is declared but never used [d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Fu-School.csproj]
+d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Controllers\SeedController.cs(220,75): error CS0029: Cannot implicitly convert type 'System.DateOnly' to 'System.DateTime?' [d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Fu-School.csproj]
+
+Build FAILED.
+
+d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Controllers\NewsController.cs(36,30): warning CS0168: The variable 'ex' is declared but never used [d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Fu-School.csproj]
+d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Controllers\NewsController.cs(65,30): warning CS0168: The variable 'ex' is declared but never used [d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Fu-School.csproj]
+d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Controllers\NewsController.cs(90,30): warning CS0168: The variable 'ex' is declared but never used [d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Fu-School.csproj]
+d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Controllers\SeedController.cs(220,75): error CS0029: Cannot implicitly convert type 'System.DateOnly' to 'System.DateTime?' [d:\RacRuoi\prm\fuschool\Fu-SchoolSever\Fu-School\Fu-School.csproj]
+    3 Warning(s)
+    1 Error(s)
+
+Time Elapsed 00:00:01.69

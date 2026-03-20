@@ -13,7 +13,9 @@ class TeacherAttendanceScreen extends StatefulWidget {
 class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   final ApiService _api = ApiService();
   List<dynamic> _schedules = [];
+  List<dynamic> _filteredSchedules = [];
   bool _loading = true;
+  DateTime _selectedDate = DateTime.now();
 
   @override
   void initState() {
@@ -24,7 +26,53 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
   Future<void> _loadSchedules() async {
     setState(() => _loading = true);
     final data = await _api.getTeacherSchedules(widget.user.userId);
-    setState(() { _schedules = data; _loading = false; });
+    setState(() { 
+      _schedules = data; 
+      _filterSchedules();
+      _loading = false; 
+    });
+  }
+
+  void _filterSchedules() {
+    setState(() {
+      _filteredSchedules = _schedules.where((sc) {
+        try {
+          final scDate = DateTime.parse(sc['date']?.toString() ?? '');
+          return scDate.year == _selectedDate.year &&
+              scDate.month == _selectedDate.month &&
+              scDate.day == _selectedDate.day;
+        } catch (_) { return false; }
+      }).toList();
+    });
+  }
+
+  Set<DateTime> _getDaysWithSchedules() {
+    final daysSet = <DateTime>{};
+    for (var sc in _schedules) {
+      try {
+        final scDate = DateTime.parse(sc['date']?.toString() ?? '');
+        daysSet.add(DateTime(scDate.year, scDate.month, scDate.day));
+      } catch (_) {}
+    }
+    return daysSet;
+  }
+
+  Future<void> _selectDate() async {
+    final daysWithSchedules = _getDaysWithSchedules();
+    final pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2030),
+      selectableDayPredicate: (DateTime date) {
+        final dateOnly = DateTime(date.year, date.month, date.day);
+        return daysWithSchedules.contains(dateOnly);
+      },
+    );
+    if (pickedDate != null && pickedDate != _selectedDate) {
+      setState(() => _selectedDate = pickedDate);
+      _filterSchedules();
+    }
   }
 
   @override
@@ -40,13 +88,51 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
               onRefresh: _loadSchedules,
-              child: _schedules.isEmpty
-                  ? const Center(child: Text('Không có buổi dạy nào trong 14 ngày qua'))
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(12),
-                      itemCount: _schedules.length,
-                      itemBuilder: (_, i) => _buildScheduleCard(_schedules[i]),
+              child: Column(
+                children: [
+                  // Date Picker
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    color: Colors.white,
+                    child: Row(
+                      children: [
+                        const Icon(Icons.calendar_today, color: Color(0xFF00695C), size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: _selectDate,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: const Color(0xFF00695C), width: 1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                _formatFullDate(_selectedDate),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 16,
+                                  color: Color(0xFF00695C),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                  // Schedules List
+                  Expanded(
+                    child: _filteredSchedules.isEmpty
+                        ? const Center(child: Text('Không có buổi dạy nào ngày này'))
+                        : ListView.builder(
+                            padding: const EdgeInsets.all(12),
+                            itemCount: _filteredSchedules.length,
+                            itemBuilder: (_, i) => _buildScheduleCard(_filteredSchedules[i]),
+                          ),
+                  ),
+                ],
+              ),
             ),
     );
   }
@@ -96,6 +182,11 @@ class _TeacherAttendanceScreenState extends State<TeacherAttendanceScreen> {
       const days = ['T2','T3','T4','T5','T6','T7','CN'];
       return '${days[dt.weekday-1]} ${dt.day}/${dt.month}/${dt.year}';
     } catch (_) { return d; }
+  }
+
+  String _formatFullDate(DateTime dt) {
+    const days = ['T2','T3','T4','T5','T6','T7','CN'];
+    return '${days[dt.weekday-1]} ${dt.day}/${dt.month}/${dt.year}';
   }
 
   String _formatTime(String? t) {

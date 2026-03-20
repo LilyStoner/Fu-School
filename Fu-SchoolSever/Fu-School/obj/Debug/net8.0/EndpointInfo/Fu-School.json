@@ -2502,7 +2502,12 @@
           "slot": {
             "$ref": "#/components/schemas/SlotDto"
           },
-          "studentName": {
+          "classId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "className": {
             "type": "string",
             "nullable": true
           }
