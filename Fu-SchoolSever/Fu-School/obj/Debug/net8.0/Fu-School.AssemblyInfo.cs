@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Fu-School")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6377fb88d3625de17c1c3b7824288e9b9397225a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1d2de080bfb8a19bb3f343e06e3f4e0435825d90")]
 [assembly: System.Reflection.AssemblyProductAttribute("Fu-School")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Fu-School")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
